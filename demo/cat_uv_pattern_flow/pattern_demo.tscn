@@ -1,0 +1,59 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://demo/cat_uv_pattern_flow/textures/pattern_dots.png" id="1"]
+[ext_resource type="Texture2D" path="res://demo/cat_uv_pattern_flow/textures/icon_sheet.png" id="2"]
+[ext_resource type="Texture2D" path="res://demo/cat_uv_pattern_flow/textures/atlas.png" id="3"]
+[ext_resource type="Script" path="res://addons/cat_uv_pattern_flow/cat_uv_pattern_flow.gd" id="4"]
+[ext_resource type="Script" path="res://addons/cat_uv_pattern_flow/cat_uv_sheet_grid_flow.gd" id="5"]
+
+[node name="PatternDemo" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.16, 0.36, 0.58, 1)
+
+[node name="Pattern" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.35)
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+texture = ExtResource("1")
+expand_mode = 1
+
+[node name="CatUVPatternFlow" type="Node" parent="Pattern"]
+script = ExtResource("4")
+scroll_speed = Vector2(0.4, 0)
+uv_rect = Rect2(0, 0, 6.6, 3.5)
+rotation = 30.0
+
+[node name="SheetGrid" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 124.0
+offset_right = 660.0
+offset_bottom = 524.0
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="CatUVSheetGridFlow" type="Node" parent="SheetGrid"]
+script = ExtResource("5")
+grid_count = Vector2(6, 4)
+scroll_speed = Vector2(0.5, 0.5)
+
+[node name="AtlasSprite" type="Sprite2D" parent="."]
+position = Vector2(900, 324)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("3")
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="CatUVPatternFlow" type="Node" parent="AtlasSprite"]
+script = ExtResource("4")
+scroll_speed = Vector2(0.8, 0)
+uv_rect = Rect2(0, 0, 3, 3)

@@ -9,6 +9,7 @@ Unity용으로 만든 CAT 패키지들을 Godot 4.7+ 애드온으로 옮겨 모�
 | [cat_core](addons/cat_core/README.md) | 1.0.0 | 공용 코드(이징 31종) | — |
 | [cat_text_fx](addons/cat_text_fx/README.md) · [기능 소개 페이지](https://zzamjak-cloud.github.io/Godot_Addon/cat_text_fx/) | 1.0.0 | 텍스트 외곽선·글로우·곡선·글자 애니메이션·마스크 흐름 | [TMPEffect](https://github.com/zzamjak-cloud/TMPEffect) |
 | [cat_ocean_flow](addons/cat_ocean_flow/README.md) · [기능 소개 페이지](https://zzamjak-cloud.github.io/Godot_Addon/cat_ocean_flow/) | 1.0.0 | 카툰 바다·강 물 표현(포말·깊이 색·셀 거품·파도). 필요: cat_core >= 1.0.0 | OceanFlow (Unity URP) |
+| [cat_uv_pattern_flow](addons/cat_uv_pattern_flow/README.md) · [기능 소개 페이지](https://zzamjak-cloud.github.io/Godot_Addon/cat_uv_pattern_flow/) | 1.0.0 | 패턴 텍스처 UV 스크롤·회전, 스프라이트 시트 그리드 흐름. 의존 없음 | [UVPatternFlow](https://github.com/zzamjak-cloud/UVPatternFlow) |
 
 ## 설치
 
@@ -24,7 +25,8 @@ Unity용으로 만든 CAT 패키지들을 Godot 4.7+ 애드온으로 옮겨 모�
   "addons": {
     "cat_core":    { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_core/v1.0.0", "subfolder": "addons/cat_core" },
     "cat_text_fx": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_text_fx/v1.0.0", "subfolder": "addons/cat_text_fx" },
-    "cat_ocean_flow": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_ocean_flow/v1.0.0", "subfolder": "addons/cat_ocean_flow" }
+    "cat_ocean_flow": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_ocean_flow/v1.0.0", "subfolder": "addons/cat_ocean_flow" },
+    "cat_uv_pattern_flow": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_uv_pattern_flow/v1.0.0", "subfolder": "addons/cat_uv_pattern_flow" }
   }
 }
 ```
