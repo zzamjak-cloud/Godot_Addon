@@ -2,6 +2,17 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/).
 
+## [1.1.0] - 2026-12-20
+
+### 추가
+- `CatUVPatternTransition`: 무늬 모양을 칸마다 키워 화면을 덮고 걷는 전환 노드. `play_in()`·`play_out()`·`set_covered()`, 신호 `covered`·`uncovered`.
+- `CatUVPatternFlow` 색: `color_mode = GRADIENT`, `gradient_start`, `gradient_end`, `gradient_angle`, `pattern_shade`.
+- `CatUVPatternFlow` 왜곡: `wave_amplitude`, `wave_length`, `wave_speed`, `twirl`.
+- `CatUVPatternFlow` 배치: `tile_gap`(무늬 간격), `camera_follow`(카메라 연동).
+
+### 변경
+- 머티리얼 처리를 `CatUVEffectBase`로 분리(`CatUVFlowBase`의 상위 클래스). 기존 속성과 기본 동작은 그대로.
+
 ## [1.0.0] - 2026-12-20
 
 ### 추가
