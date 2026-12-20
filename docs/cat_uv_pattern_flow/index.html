@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Godot 4.7+ 패턴 텍스처 UV 애드온 — 스크롤, 타일링, 회전, 스프라이트 시트 그리드. 기능별 시연 영상과 사용법.">
+<meta property="og:title" content="CAT UV Pattern Flow — Godot 패턴 흐름 애드온">
+<meta property="og:description" content="TextureRect와 Sprite2D에 노드 하나로 흐르는 무늬를. Unity UVPatternFlow를 Godot으로 옮긴 MIT 애드온.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zzamjak-cloud.github.io/Godot_Addon/cat_uv_pattern_flow/og.png">
+<meta property="og:url" content="https://zzamjak-cloud.github.io/Godot_Addon/cat_uv_pattern_flow/">
+<meta name="twitter:card" content="summary_large_image">
+<style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>CAT UV Pattern Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 레이아웃: 게임 화면 같은 짙은 남색 무대 위에, 기능마다 "영상 + 설명 카드"를 좌우로 놓고 폰에서는 세로로 쌓는다. 단일 다크 룩(영상 배경과 맞춤). */
+:root {
+  --stage: #161a26;
+  --panel: #1f2434;
+  --panel-2: #262c3f;
+  --line: #333a52;
+  --ink: #eef0f7;
+  --ink-soft: #a9b0c6;
+  --amber: #ffb13b;
+  --amber-ink: #1a1306;
+  --sky: #8fd3ff;
+  --f-display: "Black Han Sans", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 14px;
+  color-scheme: dark;
+}
+html { background: var(--stage); }
+body { background: var(--stage); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--stage); }
+a { color: var(--sky); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* 히어로 */
+.hero { padding-block: 56px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: center; }
+.eyebrow { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); margin: 0 0 14px; }
+.hero h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: 1.02; margin: 0 0 18px; letter-spacing: -.01em; text-wrap: balance;
+  text-shadow: 0 0 0 transparent, 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 0 28px rgba(255,177,59,.35); }
+.hero h1 .hl { color: var(--amber); }
+.hero p.lead { color: var(--ink-soft); font-size: 17px; max-width: 34em; margin: 0 0 22px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+.meta li { font-family: var(--f-mono); font-size: 12.5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; }
+.btn.primary { background: var(--amber); color: var(--amber-ink); }
+.btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+.hero-video { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #000; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-width: 100%; background: #10131c; }
+
+/* 목차 */
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--stage) 92%, transparent); backdrop-filter: blur(8px); border-block: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+.toc a { flex: none; font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 5px 12px; border-radius: 999px; }
+.toc a:hover { color: var(--ink); background: var(--panel); }
+.toc a.group { color: var(--amber); font-weight: 700; }
+
+/* 그룹 + 기능 */
+main { padding-block: 8px 40px; }
+.group-head { padding-block: 56px 8px; display: grid; gap: 6px; }
+.group-head h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 4.4vw, 42px); margin: 0; line-height: 1.15; }
+.group-head p { color: var(--ink-soft); margin: 0; max-width: 46em; }
+.feature { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-block: 28px; border-top: 1px solid var(--line); scroll-margin-top: 64px; }
+.feature:first-of-type { border-top: 0; }
+.feature .media { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #000; }
+.feature h3 { font-size: 22px; margin: 0 0 4px; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.feature h3 code { font-family: var(--f-mono); font-size: 13px; font-weight: 600; color: var(--sky); background: var(--panel); padding: 2px 8px; border-radius: 6px; }
+.feature .desc { color: var(--ink-soft); margin: 0 0 14px; }
+.props { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 14px; }
+.props th, .props td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.props th { font-family: var(--f-mono); font-weight: 600; color: var(--ink); white-space: nowrap; font-size: 13px; }
+.props td { color: var(--ink-soft); }
+.table-scroll { overflow-x: auto; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-family: var(--f-mono); font-size: 13px; line-height: 1.6; color: var(--ink); }
+pre .k { color: #ff9e7a; } pre .s { color: #b8e986; } pre .c { color: #7c849c; } pre .f { color: var(--sky); }
+.note { font-size: 13.5px; color: var(--ink-soft); margin: 10px 0 0; padding-left: 12px; border-left: 2px solid var(--line); }
+
+/* 설치 · 차이 */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-block: 24px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; min-width: 0; }
+.box h3 { margin: 0 0 10px; font-size: 19px; }
+.box ul { margin: 0; padding-left: 1.1em; color: var(--ink-soft); }
+.box li + li { margin-top: 6px; }
+.box p { color: var(--ink-soft); margin: 0 0 12px; }
+.copy { margin-top: 10px; font: 600 13px var(--f-body); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.map { width: 100%; border-collapse: collapse; font-size: 14px; }
+.map td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.map td:first-child { font-family: var(--f-mono); color: var(--ink-soft); font-size: 13px; }
+.map td:last-child { font-family: var(--f-mono); color: var(--sky); font-size: 13px; }
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--ink-soft); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero, .feature, .split { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-block: 32px 28px; gap: 24px; }
+  .feature { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <div>
+    <p class="eyebrow">Godot 4.7+ Addon · GDScript · MIT</p>
+    <h1>CAT <span class="hl">UV Pattern Flow</span></h1>
+    <p class="lead">TextureRect나 Sprite2D에 자식 노드를 하나 붙이면 텍스처 무늬가 흐르고 회전합니다. 스프라이트 시트를 그리드로 깔아 아이콘이 바뀌며 흐르는 배경도 만들 수 있습니다. Unity용 UVPatternFlow를 Godot으로 옮겼습니다.</p>
+    <ul class="meta">
+      <li>흐름 노드 2종</li>
+      <li>아틀라스 지원</li>
+      <li>다른 애드온 의존 없음</li>
+      <li>Forward+ · Compatibility 확인</li>
+    </ul>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">GitHub에서 받기</a>
+      <a class="btn ghost" href="#install">설치 방법</a>
+    </div>
+  </div>
+  <div class="hero-video">
+    <video src="../media/cat_uv_pattern_flow/intro.mp4" poster="../media/cat_uv_pattern_flow/intro_poster.jpg" autoplay muted loop controls playsinline preload="auto" aria-label="멈춘 무늬에 노드를 붙여 배경, 카드, 버튼, 아이콘 벽지가 흐르게 하는 CAT UV Pattern Flow 소개 영상"></video>
+  </div>
+</header>
+
+<nav class="toc" aria-label="기능 목차">
+  <div class="wrap">
+    <a class="group" href="#pattern">패턴 흐름</a>
+    <a href="#scroll">스크롤</a><a href="#tiling">타일링</a><a href="#rotation">회전</a>
+    <a class="group" href="#grid">시트 그리드</a>
+    <a href="#sheet-grid">그리드 흐름</a><a href="#grid-options">셀 설정</a>
+    <a class="group" href="#target">대상과 마스크</a>
+    <a href="#atlas">아틀라스</a><a href="#mask">마스크</a>
+    <a class="group" href="#install">설치</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="pattern" aria-labelledby="pattern-h">
+    <div class="group-head">
+      <h2 id="pattern-h">패턴 흐름</h2>
+      <p><code>CatUVPatternFlow</code>는 부모의 텍스처를 무늬로 반복하면서 UV를 움직입니다. 회전, 타일링, 오프셋 순서로 적용합니다.</p>
+    </div>
+
+    <article class="feature" id="scroll">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/01_scroll.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="왼쪽, 위쪽, 대각선으로 흐르는 무늬 시연"></video></div>
+      <div>
+        <h3>스크롤 <code>scroll_speed</code></h3>
+        <p class="desc">초당 UV 이동량으로 무늬를 흘립니다. 양수면 왼쪽(x)과 위쪽(y)으로 흐릅니다. 오프셋은 0~1로 되감으므로 오래 켜 두어도 정밀도가 떨어지지 않습니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>scroll_speed</th><td>초당 UV 이동량 (기본 (0.1, 0))</td></tr>
+          <tr><th>play_on_ready</th><td>트리에 들어올 때 자동 재생 (기본 true)</td></tr>
+          <tr><th>play / pause / stop</th><td>재생 / 위치 유지하고 멈춤 / 처음으로</td></tr>
+        </table></div>
+<pre>var flow := CatUVPatternFlow.new()
+flow.scroll_speed = Vector2(0.2, 0.0)
+$TextureRect.add_child(flow)</pre>
+      </div>
+    </article>
+    <article class="feature" id="tiling">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/02_tiling.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="타일 수가 늘었다 줄어드는 시연"></video></div>
+      <div>
+        <h3>타일링 <code>uv_rect</code></h3>
+        <p class="desc">크기가 타일링 수, 위치가 기본 오프셋입니다. 영역 크기를 텍스처 크기로 나누면 무늬가 원래 크기로 반복됩니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>uv_rect.size</th><td>가로·세로 반복 수 (기본 1, 1)</td></tr>
+          <tr><th>uv_rect.position</th><td>기본 오프셋 (기본 0, 0)</td></tr>
+          <tr><th>set_offset()</th><td>스크롤 누적 오프셋을 직접 지정</td></tr>
+        </table></div>
+<pre>flow.uv_rect = Rect2(Vector2.ZERO, rect.size / rect.texture.get_size())</pre>
+      </div>
+    </article>
+    <article class="feature" id="rotation">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/03_rotation.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="비율 보정을 켠 것과 끈 것을 나란히 회전시킨 시연"></video></div>
+      <div>
+        <h3>회전 <code>rotation_speed</code></h3>
+        <p class="desc">영역 중심을 기준으로 무늬를 돌립니다. 비율 보정을 켜면 직사각형 영역에서도 무늬가 찌그러지지 않습니다. 스크롤은 회전된 무늬의 축을 따라 흐릅니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>rotation</th><td>고정 각도(도), 양수 = 시계 방향</td></tr>
+          <tr><th>rotation_speed</th><td>초당 회전 각도 (기본 0)</td></tr>
+          <tr><th>aspect_compensation</th><td>비율 보정 (기본 true)</td></tr>
+        </table></div>
+<pre>flow.rotation = 20.0
+flow.rotation_speed = 45.0</pre>
+      </div>
+    </article>
+  </section>
+
+  <section id="grid" aria-labelledby="grid-h">
+    <div class="group-head">
+      <h2 id="grid-h">시트 그리드</h2>
+      <p><code>CatUVSheetGridFlow</code>는 스프라이트 시트를 셀로 깔고 셀마다 다른 시점에 프레임을 무작위로 바꿉니다. 사각형 하나로 그립니다.</p>
+    </div>
+
+    <article class="feature" id="sheet-grid">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/06_sheet_grid.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="3x3 아이콘 시트가 5x3 그리드로 흐르는 시연"></video></div>
+      <div>
+        <h3>그리드 흐름 <code>CatUVSheetGridFlow</code></h3>
+        <p class="desc">시트를 몇 칸으로 나눌지, 화면에 몇 칸을 깔지 정하면 아이콘 벽지가 됩니다. 간격은 투명해서 뒤 배경이 보입니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>sheet_tiles</th><td>시트 분할 수 (기본 3×3)</td></tr>
+          <tr><th>grid_count</th><td>영역 안 셀 수 (기본 4×4)</td></tr>
+          <tr><th>scroll_speed</th><td>초당 이동하는 셀 수 (기본 (0.5, 0))</td></tr>
+        </table></div>
+<pre>var grid := CatUVSheetGridFlow.new()
+grid.sheet_tiles = Vector2i(3, 3)
+grid.grid_count = Vector2(5, 3)
+$TextureRect.add_child(grid)</pre>
+        <p class="note">셀이 정사각형이 되게 하려면 grid_count의 비율을 영역의 비율과 맞춥니다.</p>
+      </div>
+    </article>
+    <article class="feature" id="grid-options">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/07_grid_options.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="간격, 셀 수, 교체 주기를 차례로 바꾸는 시연"></video></div>
+      <div>
+        <h3>셀 설정 <code>cell_gap</code></h3>
+        <p class="desc">간격과 교체 주기로 분위기를 바꿉니다. 셀마다 교체 시점이 달라 한꺼번에 깜빡이지 않습니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>cell_gap</th><td>셀 크기 대비 간격 0~0.9 (기본 0.1)</td></tr>
+          <tr><th>switch_duration</th><td>프레임 교체 주기, 초 (기본 0.5)</td></tr>
+          <tr><th>frame_inset</th><td>옆 프레임 번짐 방지 (기본 0.005)</td></tr>
+        </table></div>
+<pre>grid.cell_gap = Vector2(0.5, 0.5)
+grid.switch_duration = 0.15</pre>
+      </div>
+    </article>
+  </section>
+
+  <section id="target" aria-labelledby="target-h">
+    <div class="group-head">
+      <h2 id="target-h">대상과 마스크</h2>
+      <p>부모의 <code>material</code> 속성과 씬 파일을 바꾸지 않습니다. 노드를 떼면 원래 모습으로 돌아갑니다.</p>
+    </div>
+
+    <article class="feature" id="atlas">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/04_atlas.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="아틀라스의 두 영역이 각각 흐르는 시연"></video></div>
+      <div>
+        <h3>아틀라스 <code>AtlasTexture</code></h3>
+        <p class="desc">아틀라스의 일부를 써도 그 영역 안에서만 반복합니다. 이웃 스프라이트가 경계로 번지지 않으며 <code>texture_repeat</code>를 켤 필요가 없습니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>TextureRect</th><td>Texture, AtlasTexture (Stretch Mode = Scale)</td></tr>
+          <tr><th>Sprite2D</th><td>region_rect, hframes / vframes, flip</td></tr>
+        </table></div>
+<pre>$Sprite2D.region_enabled = true
+$Sprite2D.region_rect = Rect2(128, 0, 128, 128)
+$Sprite2D.add_child(CatUVPatternFlow.new())</pre>
+      </div>
+    </article>
+    <article class="feature" id="mask">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/05_mask.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="둥근 카드 안에서만 무늬가 흐르는 시연"></video></div>
+      <div>
+        <h3>마스크 <code>clip_children</code></h3>
+        <p class="desc">Godot의 클리핑이 그대로 동작합니다. 둥근 패널이나 버튼 안쪽에만 무늬를 흘릴 수 있습니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>clip_children</th><td>부모가 그린 모양대로 자름</td></tr>
+          <tr><th>clip_contents</th><td>사각형으로 자름</td></tr>
+          <tr><th>modulate</th><td>색과 투명도</td></tr>
+        </table></div>
+<pre>$Panel.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+# Panel &gt; TextureRect &gt; CatUVPatternFlow</pre>
+      </div>
+    </article>
+  </section>
+
+  <section id="install" aria-labelledby="install-h">
+    <div class="group-head">
+      <h2 id="install-h">설치</h2>
+      <p><code>addons/cat_uv_pattern_flow</code> 폴더 하나만 있으면 됩니다. 노드는 class_name으로 등록되어 플러그인을 켜지 않아도 노드 추가 목록에 나타납니다.</p>
+    </div>
+    <div class="split">
+      <div class="box">
+        <h3>폴더 복사</h3>
+        <p>GitHub 레포에서 폴더를 받아 프로젝트의 <code>addons/</code>에 넣습니다.</p>
+<pre>your_project/
+└─ addons/
+   └─ cat_uv_pattern_flow/</pre>
+      </div>
+      <div class="box">
+        <h3>GodotEnv로 버전 고정</h3>
+        <p>프로젝트에 <code>addons.json</code>을 만들고 <code>godotenv addons install</code>을 실행합니다.</p>
+<pre id="addons-json">{
+  "path": "addons",
+  "addons": {
+    "cat_uv_pattern_flow": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git",
+      "checkout": "cat_uv_pattern_flow/v1.0.0", "subfolder": "addons/cat_uv_pattern_flow" }
+  }
+}</pre>
+        <button class="copy" id="copy-json" type="button">addons.json 복사</button>
+      </div>
+    </div>
+    <div class="split">
+      <div class="box">
+        <h3>Unity UVPatternFlow에서 옮겨 올 때</h3>
+        <div class="table-scroll"><table class="map">
+          <tr><td>UVPatternFlow</td><td>CatUVPatternFlow</td></tr>
+          <tr><td>UVSheetGridFlow</td><td>CatUVSheetGridFlow</td></tr>
+          <tr><td>RawImage / Image</td><td>TextureRect</td></tr>
+          <tr><td>SpriteRenderer</td><td>Sprite2D</td></tr>
+          <tr><td>Play On Enable</td><td>play_on_ready</td></tr>
+          <tr><td>Mask / RectMask2D</td><td>clip_children / clip_contents</td></tr>
+        </table></div>
+      </div>
+      <div class="box">
+        <h3>원본과 다른 점</h3>
+        <ul>
+          <li>y 방향과 회전이 Godot 기준입니다. <code>scroll_speed.y</code>, <code>rotation</code>, <code>rotation_speed</code>는 부호를 바꿔 옮깁니다.</li>
+          <li><code>uv_rect</code>의 y는 <code>1 - 높이 - y</code>로 옮깁니다.</li>
+          <li>Wrap Mode와 전용 Canvas 설정이 필요 없습니다.</li>
+          <li>Sprite2D에서도 아틀라스 영역을 쓸 수 있습니다.</li>
+          <li>오래 재생해도 그리드 전체가 한꺼번에 바뀌지 않습니다.</li>
+          <li>SoftMask 계열과 사용자 지정 호환 머티리얼은 지원하지 않습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">CAT UV Pattern Flow 1.0.0 · Godot 4.7+ · MIT License · <a href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">github.com/zzamjak-cloud/Godot_Addon</a><br>소개 영상 음악: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100499" target="_blank" rel="noopener">"Cold Funk" Kevin MacLeod (incompetech.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 일부 발췌·음량 조정 · 효과음: Kenney (CC0)</div>
+</footer>
+
+<script>
+(() => {
+  // 화면에 보이는 영상만 재생해 휴대폰에서도 가볍게 유지한다.
+  const vids = document.querySelectorAll('main video');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+      }
+    }, { threshold: 0.35 });
+    vids.forEach((v) => io.observe(v));
+  } else {
+    vids.forEach((v) => { v.controls = true; });
+  }
+  if (reduce) {
+    const hero = document.querySelector('.hero-video video');
+    hero.removeAttribute('autoplay'); hero.pause(); hero.controls = true;
+  }
+  const btn = document.getElementById('copy-json');
+  btn.addEventListener('click', () => {
+    const text = document.getElementById('addons-json').textContent;
+    const done = () => { btn.textContent = '복사됨'; setTimeout(() => { btn.textContent = 'addons.json 복사'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => selectFallback());
+    } else { selectFallback(); }
+    function selectFallback() {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('addons-json'));
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = '선택됨 — Ctrl/⌘+C';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
