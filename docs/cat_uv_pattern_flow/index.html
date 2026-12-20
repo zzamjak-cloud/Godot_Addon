@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Godot 4.7+ 패턴 텍스처 UV 애드온 — 스크롤, 타일링, 회전, 스프라이트 시트 그리드. 기능별 시연 영상과 사용법.">
+<meta name="description" content="Godot 4.7+ 패턴 텍스처 UV 애드온 — 스크롤, 타일링, 회전, 왜곡, 그라데이션 색, 스프라이트 시트 그리드, 무늬 화면 전환. 기능별 시연 영상과 사용법.">
 <meta property="og:title" content="CAT UV Pattern Flow — Godot 패턴 흐름 애드온">
 <meta property="og:description" content="TextureRect와 Sprite2D에 노드 하나로 흐르는 무늬를. Unity UVPatternFlow를 Godot으로 옮긴 MIT 애드온.">
 <meta property="og:type" content="website">
@@ -112,9 +112,9 @@ html { scroll-behavior: smooth; }
   <div>
     <p class="eyebrow">Godot 4.7+ Addon · GDScript · MIT</p>
     <h1>CAT <span class="hl">UV Pattern Flow</span></h1>
-    <p class="lead">TextureRect나 Sprite2D에 자식 노드를 하나 붙이면 텍스처 무늬가 흐르고 회전합니다. 스프라이트 시트를 그리드로 깔아 아이콘이 바뀌며 흐르는 배경도 만들 수 있습니다. Unity용 UVPatternFlow를 Godot으로 옮겼습니다.</p>
+    <p class="lead">TextureRect나 Sprite2D에 자식 노드를 하나 붙이면 텍스처 무늬가 흐르고 회전합니다. 스프라이트 시트를 그리드로 깔아 아이콘이 바뀌며 흐르는 배경을 만들고, 무늬 모양으로 화면을 전환할 수도 있습니다. Unity용 UVPatternFlow를 Godot으로 옮겼습니다.</p>
     <ul class="meta">
-      <li>흐름 노드 2종</li>
+      <li>흐름 노드 2종 + 전환 노드</li>
       <li>아틀라스 지원</li>
       <li>다른 애드온 의존 없음</li>
       <li>Forward+ · Compatibility 확인</li>
@@ -132,9 +132,10 @@ html { scroll-behavior: smooth; }
 <nav class="toc" aria-label="기능 목차">
   <div class="wrap">
     <a class="group" href="#pattern">패턴 흐름</a>
-    <a href="#scroll">스크롤</a><a href="#tiling">타일링</a><a href="#rotation">회전</a>
+    <a href="#scroll">스크롤</a><a href="#tiling">타일링</a><a href="#rotation">회전</a><a href="#gradient">색</a><a href="#distort">왜곡</a><a href="#tile-gap">간격</a><a href="#camera">카메라</a>
     <a class="group" href="#grid">시트 그리드</a>
     <a href="#sheet-grid">그리드 흐름</a><a href="#grid-options">셀 설정</a>
+    <a class="group" href="#transition">무늬 전환</a>
     <a class="group" href="#target">대상과 마스크</a>
     <a href="#atlas">아틀라스</a><a href="#mask">마스크</a>
     <a class="group" href="#install">설치</a>
@@ -146,7 +147,7 @@ html { scroll-behavior: smooth; }
   <section id="pattern" aria-labelledby="pattern-h">
     <div class="group-head">
       <h2 id="pattern-h">패턴 흐름</h2>
-      <p><code>CatUVPatternFlow</code>는 부모의 텍스처를 무늬로 반복하면서 UV를 움직입니다. 회전, 타일링, 오프셋 순서로 적용합니다.</p>
+      <p><code>CatUVPatternFlow</code>는 부모의 텍스처를 무늬로 반복하면서 UV를 움직입니다. 왜곡, 회전, 타일링, 오프셋 순서로 적용합니다.</p>
     </div>
 
     <article class="feature" id="scroll">
@@ -191,6 +192,61 @@ $TextureRect.add_child(flow)</pre>
 flow.rotation_speed = 45.0</pre>
       </div>
     </article>
+    <article class="feature" id="gradient">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/08_gradient.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="같은 무늬가 다섯 가지 그라데이션 색으로 바뀌는 시연"></video></div>
+      <div>
+        <h3>그라데이션 색 <code>color_mode</code></h3>
+        <p class="desc">흰 무늬 한 장으로 색 테마를 바꿉니다. 그라데이션 배경을 함께 그리고, 무늬 색은 바탕색에서 자동으로 만듭니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>color_mode</th><td>TEXTURE 또는 GRADIENT (기본 TEXTURE)</td></tr>
+          <tr><th>gradient_start / end</th><td>시작 색, 끝 색</td></tr>
+          <tr><th>gradient_angle</th><td>색 방향(도) (기본 90, 위→아래)</td></tr>
+          <tr><th>pattern_shade</th><td>바탕보다 밝게(+)·어둡게(-) (기본 0.25)</td></tr>
+        </table></div>
+<pre>flow.color_mode = CatUVPatternFlow.ColorMode.GRADIENT
+flow.gradient_start = Color("ff8a5c")
+flow.gradient_end = Color("ff4f8b")</pre>
+      </div>
+    </article>
+    <article class="feature" id="distort">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/10_distort.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="무늬가 물결치다가 가운데로 비틀리는 시연"></video></div>
+      <div>
+        <h3>왜곡 <code>wave_amplitude</code></h3>
+        <p class="desc">무늬를 물결처럼 출렁이게 하거나 가운데를 비틉니다. 물속, 꿈, 어지러움 같은 분위기에 씁니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>wave_amplitude</th><td>출렁이는 폭, px (기본 0 = 끔)</td></tr>
+          <tr><th>wave_length</th><td>물결 하나의 길이, px (기본 240)</td></tr>
+          <tr><th>wave_speed</th><td>초당 지나가는 물결 수 (기본 0.5)</td></tr>
+          <tr><th>twirl</th><td>가운데를 비트는 각도(도) (기본 0)</td></tr>
+        </table></div>
+<pre>flow.wave_amplitude = 20.0
+create_tween().tween_property(flow, "twirl", 140.0, 1.0)</pre>
+      </div>
+    </article>
+    <article class="feature" id="tile-gap">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/11_tile_gap.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="발바닥 아이콘 사이가 벌어졌다 좁아지는 시연"></video></div>
+      <div>
+        <h3>무늬 간격 <code>tile_gap</code></h3>
+        <p class="desc">무늬 크기는 그대로 두고 사이만 띄웁니다. 아이콘 한 장으로 성긴 배경을 만들 수 있습니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>tile_gap</th><td>무늬 한 장 대비 간격 (기본 0, 0)</td></tr>
+        </table></div>
+<pre>flow.tile_gap = Vector2(0.8, 0.8)</pre>
+        <p class="note">가장자리에서 이어지는 무늬는 이음매에서 잘려 보이므로, 한 장 안에서 끝나는 그림에 씁니다.</p>
+      </div>
+    </article>
+    <article class="feature" id="camera">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/12_camera_follow.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="카메라가 움직일 때 두 겹의 무늬가 서로 다른 속도로 따라오는 시연"></video></div>
+      <div>
+        <h3>카메라 연동 <code>camera_follow</code></h3>
+        <p class="desc">화면에 고정된 배경이 카메라를 따라 천천히 흐릅니다. 값이 다른 무늬를 겹치면 깊이가 생깁니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>camera_follow</th><td>0 = 화면에 고정, 1 = 월드와 같은 속도 (기본 0, 0)</td></tr>
+        </table></div>
+<pre># CanvasLayer &gt; TextureRect &gt; CatUVPatternFlow
+flow.camera_follow = Vector2(0.3, 0.3)</pre>
+      </div>
+    </article>
   </section>
 
   <section id="grid" aria-labelledby="grid-h">
@@ -228,6 +284,35 @@ $TextureRect.add_child(grid)</pre>
         </table></div>
 <pre>grid.cell_gap = Vector2(0.5, 0.5)
 grid.switch_duration = 0.15</pre>
+      </div>
+    </article>
+  </section>
+
+  <section id="transition" aria-labelledby="transition-h">
+    <div class="group-head">
+      <h2 id="transition-h">무늬 전환</h2>
+      <p><code>CatUVPatternTransition</code>은 무늬 모양을 칸마다 키워 화면을 덮고, 다시 줄여 걷습니다. 씬을 바꿀 때 씁니다.</p>
+    </div>
+
+    <article class="feature" id="pattern-transition">
+      <div class="media"><video src="../media/cat_uv_pattern_flow/09_transition.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="별, 하트, 발바닥, 꽃 모양이 커지며 화면을 덮고 걷는 시연"></video></div>
+      <div>
+        <h3>화면 전환 <code>CatUVPatternTransition</code></h3>
+        <p class="desc">TextureRect에 넣은 그림의 알파가 모양이 됩니다. 한 방향으로 번지거나 가운데에서 퍼집니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>play_in / play_out</th><td>덮기 / 걷기</td></tr>
+          <tr><th>covered / uncovered</th><td>다 덮였을 때 / 다 걷혔을 때 신호</td></tr>
+          <tr><th>color</th><td>덮는 색</td></tr>
+          <tr><th>cell_size</th><td>모양 한 칸의 크기, px (기본 120)</td></tr>
+          <tr><th>order</th><td>SWEEP(한 방향) 또는 CENTER(가운데부터)</td></tr>
+          <tr><th>sweep_angle / spread</th><td>번지는 방향 / 시작이 벌어지는 정도</td></tr>
+        </table></div>
+<pre>transition.play_in()
+await transition.covered
+get_tree().change_scene_to_file(path)
+await get_tree().scene_changed
+transition.play_out()</pre>
+        <p class="note">씬이 바뀌어도 남도록 오토로드의 CanvasLayer에 둡니다. 걷힌 동안에는 그리지 않습니다.</p>
       </div>
     </article>
   </section>
@@ -288,7 +373,7 @@ $Sprite2D.add_child(CatUVPatternFlow.new())</pre>
   "path": "addons",
   "addons": {
     "cat_uv_pattern_flow": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git",
-      "checkout": "cat_uv_pattern_flow/v1.0.0", "subfolder": "addons/cat_uv_pattern_flow" }
+      "checkout": "cat_uv_pattern_flow/v1.1.0", "subfolder": "addons/cat_uv_pattern_flow" }
   }
 }</pre>
         <button class="copy" id="copy-json" type="button">addons.json 복사</button>
@@ -322,7 +407,7 @@ $Sprite2D.add_child(CatUVPatternFlow.new())</pre>
 </main>
 
 <footer>
-  <div class="wrap">CAT UV Pattern Flow 1.0.0 · Godot 4.7+ · MIT License · <a href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">github.com/zzamjak-cloud/Godot_Addon</a><br>소개 영상 음악: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100499" target="_blank" rel="noopener">"Cold Funk" Kevin MacLeod (incompetech.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 일부 발췌·음량 조정 · 효과음: Kenney (CC0)</div>
+  <div class="wrap">CAT UV Pattern Flow 1.1.0 · Godot 4.7+ · MIT License · <a href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">github.com/zzamjak-cloud/Godot_Addon</a><br>소개 영상 음악: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100499" target="_blank" rel="noopener">"Cold Funk" Kevin MacLeod (incompetech.com)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 일부 발췌·음량 조정 · 효과음: Kenney (CC0)</div>
 </footer>
 
 <script>
