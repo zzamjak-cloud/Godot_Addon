@@ -133,7 +133,7 @@ html { scroll-behavior: smooth; }
 <nav class="toc" aria-label="기능 목차">
   <div class="wrap">
     <a class="group" href="#move">이동</a>
-    <a href="#follow">따라가기</a><a href="#loop">루프</a><a href="#agents">에이전트</a>
+    <a href="#follow">따라가기</a><a href="#loop">루프</a><a href="#speed">속도</a><a href="#agents">에이전트</a><a href="#spacing">줄 세우기</a><a href="#markers">이벤트</a>
     <a class="group" href="#path">경로</a>
     <a href="#shapes">모양</a><a href="#tools">도구</a><a href="#runtime">실행 중 편집</a><a href="#morphing">모핑</a>
     <a class="group" href="#ribbon">타일 리본</a>
@@ -184,6 +184,18 @@ path.play()
 await path.completed</pre>
       </div>
     </article>
+    <article class="feature" id="speed">
+      <div class="media"><video src="../media/cat_path_follower/15_speed.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="크기가 다른 두 원형 벨트에서 화살이 같은 속도로 도는 시연"></video></div>
+      <div>
+        <h3>이동 속도 <code>speed</code></h3>
+        <p class="desc">시간 대신 속도로 움직입니다. 경로가 길어지거나 짧아져도 속도가 같습니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>speed</th><td>px/s 또는 m/s (기본 0 = duration 사용)</td></tr>
+          <tr><th>get_lap_time()</th><td>한 번 지나는 시간, 초</td></tr>
+        </table></div>
+<pre>path.speed = 200.0   # 3D는 4.0처럼 m/s</pre>
+      </div>
+    </article>
     <article class="feature" id="agents">
       <div class="media"><video src="../media/cat_path_follower/06_agents.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="8자 경로에 화살이 하나씩 추가되어 줄지어 도는 시연"></video></div>
       <div>
@@ -197,6 +209,33 @@ await path.completed</pre>
 <pre>for enemy in enemies:
     path.add_agent(enemy)
     await get_tree().create_timer(0.5).timeout</pre>
+      </div>
+    </article>
+    <article class="feature" id="spacing">
+      <div class="media"><video src="../media/cat_path_follower/14_agent_spacing.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="상자 여덟 개가 고르게 퍼졌다가 기차처럼 한 줄로 붙는 시연"></video></div>
+      <div>
+        <h3>한 줄로 배치 <code>add_agents</code></h3>
+        <p class="desc">여러 노드를 경로 전체에 고르게 나누거나, 기차처럼 일정한 거리로 잇습니다. 첫 노드가 맨 앞입니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>add_agents(nodes, spacing)</th><td>spacing은 노드 사이 거리, 0 = 고르게</td></tr>
+          <tr><th>add_agent(node, start)</th><td>시작 위치 0~1</td></tr>
+        </table></div>
+<pre>path.add_agents(crates)         # 고르게
+path.add_agents(wagons, 60.0)   # 60px 간격</pre>
+      </div>
+    </article>
+    <article class="feature" id="markers">
+      <div class="media"><video src="../media/cat_path_follower/16_markers.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="화살이 문을 지날 때마다 문이 켜지는 시연"></video></div>
+      <div>
+        <h3>이벤트 지점 <code>marker_reached</code></h3>
+        <p class="desc">경로 위에 이름 붙인 지점을 지날 때 신호를 보냅니다. target과 에이전트 모두 알립니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>markers</th><td>이름: 위치 0~1</td></tr>
+          <tr><th>marker_reached(name, node)</th><td>지나간 지점과 노드</td></tr>
+          <tr><th>set_marker / remove_marker</th><td>실행 중 추가·삭제</td></tr>
+        </table></div>
+<pre>path.markers = {&amp;"문": 0.3}
+path.marker_reached.connect(_on_marker_reached)</pre>
       </div>
     </article>
   </section>
@@ -301,7 +340,7 @@ path.add_child(ribbon)</pre>
       <div class="media"><video src="../media/cat_path_follower/09_conveyor.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="굽은 컨베이어 벨트 위에서 상자들이 벨트와 같은 속도로 움직이는 시연"></video></div>
       <div>
         <h3>컨베이어 벨트 <code>add_agent</code></h3>
-        <p class="desc">리본은 부모의 duration에 한 바퀴를 돌므로, 에이전트로 올린 물건이 벨트와 같은 속도로 움직입니다.</p>
+        <p class="desc">리본은 부모의 duration 또는 speed에 맞춰 흐르므로, 에이전트로 올린 물건이 벨트와 같은 속도로 움직입니다.</p>
         <div class="table-scroll"><table class="props">
           <tr><th>duration</th><td>벨트와 물건의 속도를 함께 정함</td></tr>
           <tr><th>is_loop</th><td>닫힌 경로에서만 흐름</td></tr>
@@ -403,7 +442,7 @@ path.switch_to_snapshot(0)</pre>
   "path": "addons",
   "addons": {
     "cat_path_follower": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git",
-      "checkout": "cat_path_follower/v1.0.0", "subfolder": "addons/cat_path_follower" }
+      "checkout": "cat_path_follower/v1.1.0", "subfolder": "addons/cat_path_follower" }
   }
 }</pre>
         <button class="copy" id="copy-json" type="button">addons.json 복사</button>
@@ -437,7 +476,7 @@ path.switch_to_snapshot(0)</pre>
 </main>
 
 <footer>
-  <div class="wrap">CAT Path Follower 1.0.0 · Godot 4.7+ · MIT License · <a href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">github.com/zzamjak-cloud/Godot_Addon</a><br>소개 영상 음악: <a href="https://www.free-stock-music.com/kv-pool.html" target="_blank" rel="noopener">"Pool" by KV</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 발췌·재편집·음량 조정 · 효과음: Kenney (CC0)</div>
+  <div class="wrap">CAT Path Follower 1.1.0 · Godot 4.7+ · MIT License · <a href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">github.com/zzamjak-cloud/Godot_Addon</a><br>소개 영상 음악: <a href="https://www.free-stock-music.com/kv-pool.html" target="_blank" rel="noopener">"Pool" by KV</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 발췌·재편집·음량 조정 · 효과음: Kenney (CC0)</div>
 </footer>
 
 <script>

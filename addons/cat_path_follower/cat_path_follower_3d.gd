@@ -11,6 +11,8 @@ signal looped
 signal completed
 ## 경로 모양이나 is_loop가 바뀌면 보낸다.
 signal path_changed
+## target이나 에이전트가 markers의 지점을 지날 때 보낸다.
+signal marker_reached(marker_name: StringName, node: Node3D)
 
 const _Motion := preload("cat_path_motion.gd")
 const _Ops := preload("cat_path_ops.gd")
@@ -35,6 +37,8 @@ const LoopType := _Motion.LoopType
 @export var target: Node3D
 ## 경로 전체를 이동하는 시간(초).
 @export_range(0.01, 60.0, 0.01, "or_greater", "suffix:s") var duration: float = 5.0
+## 이동 속도(노드 로컬 m/s). 0보다 크면 duration 대신 쓰며, 경로 길이가 바뀌어도 속도가 같다.
+@export_range(0.0, 50.0, 0.01, "or_greater", "suffix:m/s") var speed: float = 0.0
 ## 시간(0~1)에 따른 위치 비율. 비워 두면 등속.
 @export var movement_curve: Curve
 ## 시작 위치(0~1).
@@ -48,6 +52,13 @@ const LoopType := _Motion.LoopType
 @export var loop_type: _Motion.LoopType = LoopType.RESTART
 ## 준비되면 자동으로 이동을 시작한다(에디터에서는 재생하지 않음).
 @export var play_on_ready: bool = true
+
+@export_group("이벤트 지점")
+## 지점 이름과 경로 위 위치(길이 비율 0~1). 지나갈 때 marker_reached 신호를 보낸다.
+@export var markers: Dictionary[StringName, float] = {}:
+	set(v):
+		markers = v
+		update_gizmos()
 
 @export_group("스냅샷")
 @export var snapshots: Array[CatPathSnapshot3D] = []
@@ -109,6 +120,7 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		# 씬 인스턴스와 duplicate()한 노드는 Curve3D와 스냅샷 목록을 공유할 수 있으므로 자기 것으로 나눈다.
 		snapshots = snapshots.duplicate()
+		markers = markers.duplicate()
 		if curve != null:
 			curve = curve.duplicate()
 			_watch_curve()
@@ -177,11 +189,25 @@ func update_position() -> void:
 		_place(target, _progress)
 
 
+## 경로를 한 번 지나는 시간(초). speed가 0이면 duration과 같다.
+func get_lap_time() -> float:
+	if speed > 0.0 and _refresh():
+		return maxf(_length / speed, 0.0001)
+	return maxf(duration, 0.0001)
+
+
 func _advance_self(dt: float) -> void:
-	var event := _motion.step(dt, duration, loop_type)
+	var lap := get_lap_time()
+	var crossed := _Motion.NO_MARKERS
+	if not markers.is_empty():
+		var from := _motion.elapsed
+		crossed = _Motion.find_crossed(markers, from, from + dt / lap, _motion.get_travel_loop_type(loop_type), movement_curve, start_offset, is_loop)
+	var event := _motion.step(dt, lap, loop_type)
 	if event == _Motion.Event.COMPLETED:
 		_is_playing = false
 	update_position()
+	for marker in crossed:
+		marker_reached.emit(marker, target if is_instance_valid(target) else null)
 	if event == _Motion.Event.LOOPED:
 		looped.emit()
 	elif event == _Motion.Event.COMPLETED:
@@ -220,15 +246,51 @@ func _update_process() -> void:
 
 #endregion
 
+#region 이벤트 지점
+
+## 지점을 추가하거나 옮긴다. path_position은 경로 길이의 비율(0~1)이다.
+func set_marker(marker_name: StringName, path_position: float) -> void:
+	markers[marker_name] = clampf(path_position, 0.0, 1.0)
+	update_gizmos()
+
+
+func remove_marker(marker_name: StringName) -> void:
+	markers.erase(marker_name)
+	update_gizmos()
+
+#endregion
+
 #region 에이전트
 
-## 노드를 등록해 지금부터 독립된 시간으로 경로를 따라가게 한다. 이미 있으면 처음부터 다시 간다.
-func add_agent(node: Node3D) -> void:
+## 노드를 등록해 지금부터 독립된 시간으로 경로를 따라가게 한다. 이미 있으면 다시 시작한다.
+## start는 출발할 진행 시간(0~1)으로, set_progress()와 기준이 같다.
+func add_agent(node: Node3D, start: float = 0.0) -> void:
 	if node == null:
 		push_warning("[CatPathFollower3D] add_agent에 null이 전달되었습니다.")
 		return
-	var agent := _motion.add_agent(node)
-	agent.progress = _to_progress(0.0)
+	_start_agent(node, clampf(start, 0.0, 1.0))
+
+
+## 여러 노드를 간격을 두고 한 줄로 등록한다. 첫 노드가 맨 앞이다.
+## spacing은 노드 사이 거리(로컬 m). 0이면 경로 전체에 고르게 나눈다.
+## 열린 경로에서는 뒤쪽 노드가 출발점에서 기다렸다가 차례로 나간다.
+# 배열에 타입을 붙이면 Array[Node2D]나 get_children()의 결과를 그대로 넘길 수 없다.
+func add_agents(nodes: Array, spacing: float = 0.0) -> void:
+	var count := nodes.size()
+	var length := get_path_length()
+	for i in count:
+		if spacing <= 0.0 or length <= 0.0:
+			_start_agent(nodes[i], float(count - 1 - i) / count)
+			continue
+		var elapsed := -i * spacing / length
+		if is_loop and loop_type == LoopType.RESTART:
+			elapsed = fposmod(elapsed, 1.0)
+		_start_agent(nodes[i], elapsed)
+
+
+func _start_agent(node: Node3D, elapsed: float) -> void:
+	var agent := _motion.add_agent(node, elapsed)
+	agent.progress = _to_progress(_Motion.step_agent(agent, 0.0, 1.0, loop_type))
 	_place(node, agent.progress)
 	_update_process()
 
@@ -251,9 +313,25 @@ func get_agent_progress(node: Node3D) -> float:
 
 func _advance_agents(dt: float) -> void:
 	_motion.prune_agents()
+	if _motion.agents.is_empty():
+		return
+	var lap := get_lap_time()
+	# 신호를 받은 쪽이 에이전트를 추가·제거할 수 있으므로 모두 옮긴 뒤에 알린다.
+	var reached: Variant = null
 	for agent in _motion.agents:
-		agent.progress = _to_progress(_Motion.step_agent(agent, dt, duration, loop_type))
+		var from := agent.elapsed
+		agent.progress = _to_progress(_Motion.step_agent(agent, dt, lap, loop_type))
 		_place(agent.node, agent.progress)
+		if not markers.is_empty():
+			for marker in _Motion.find_crossed(markers, from, agent.elapsed, loop_type, movement_curve, start_offset, is_loop):
+				if reached == null:
+					reached = []
+				reached.append([marker, agent.node])
+	if reached == null:
+		return
+	for item: Array in reached:
+		if is_instance_valid(item[1]):
+			marker_reached.emit(item[0], item[1])
 
 #endregion
 

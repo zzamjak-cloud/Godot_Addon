@@ -2,6 +2,13 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [SemVer](https://semver.org/lang/ko/).
 
+## [1.1.0] - 2026-12-23
+
+### 추가
+- `speed`: 이동 시간 대신 속도(px/s, m/s)로 움직인다. 경로 길이가 바뀌어도 속도가 같고, 리본도 같은 속도로 흐른다. `get_lap_time()`으로 한 번 지나는 시간을 얻는다.
+- `add_agent(node, start)`: 시작 위치 지정. `add_agents(nodes, spacing)`: 여러 노드를 고르게 또는 일정한 거리로 한 줄 배치.
+- `markers`와 `marker_reached(marker_name, node)` 신호: target과 에이전트가 경로 위 지점을 지날 때 알린다. `set_marker()`, `remove_marker()`, 에디터 표시 포함.
+
 ## [1.0.0] - 2026-12-23
 
 ### 추가

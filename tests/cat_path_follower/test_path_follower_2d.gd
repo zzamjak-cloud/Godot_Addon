@@ -23,6 +23,10 @@ func _run() -> void:
 	_test_process_toggle()
 	await _test_ribbon()
 	_test_preview()
+	_test_speed()
+	_test_agent_spacing()
+	_test_markers()
+	_test_marker_counts()
 	print("실패 %d건" % _failures)
 	quit(1 if _failures > 0 else 0)
 
@@ -311,3 +315,179 @@ func _test_preview() -> void:
 	_check(path.point_count == 2 and not path.is_loop and not path.is_processing(), "미리보기 뒤 경로 복구")
 
 
+func _line(length: float, loop: bool = false) -> CatPathFollower2D:
+	var path := CatPathFollower2D.new()
+	path.play_on_ready = false
+	path.duration = 1.0
+	root.add_child(path)
+	path.add_point(Vector2(0, 0))
+	path.add_point(Vector2(length, 0))
+	path.is_loop = loop
+	return path
+
+
+func _nodes(count: int) -> Array[CanvasItem]:
+	var list: Array[CanvasItem] = []
+	for i in count:
+		var node := Node2D.new()
+		root.add_child(node)
+		list.append(node)
+	return list
+
+
+func _test_speed() -> void:
+	var path := _line(100.0)
+	_near(path.get_lap_time(), 1.0, "speed 0이면 duration")
+	path.target = _nodes(1)[0]
+	path.speed = 20.0
+	_near(path.get_lap_time(), 5.0, "speed로 한 바퀴 시간")
+	path.play()
+	path.advance(1.0)
+	_near(path.target.position.x, 20.0, "1초에 speed만큼")
+	path.stop()
+	path.scale_path(2.0)
+	path.play()
+	path.advance(1.0)
+	_near(path.progress * path.get_path_length(), 20.0, "길이가 바뀌어도 같은 속도")
+
+
+func _test_agent_spacing() -> void:
+	var path := _line(100.0)
+	var solo := _nodes(1)[0]
+	path.add_agent(solo, 0.25)
+	_near(solo.position.x, 25.0, "시작 위치")
+	path.advance(0.25)
+	_near(solo.position.x, 50.0, "시작 위치에서 이어서 이동")
+	path.clear_agents()
+	var even := _nodes(4)
+	var holder := Node.new()
+	root.add_child(holder)
+	for node in even:
+		node.reparent(holder)
+	path.add_agents(holder.get_children())
+	for i in 4:
+		_near(even[i].position.x, 75.0 - 25.0 * i, "고르게 배치 %d" % i)
+	path.clear_agents()
+	var train := _nodes(3)
+	path.add_agents(train, 10.0)
+	_near(train[2].position.x, 0.0, "열린 경로는 출발점에서 대기")
+	path.advance(0.15)
+	_near(train[0].position.x, 15.0, "맨 앞")
+	_near(train[1].position.x, 5.0, "간격 유지")
+	_near(train[2].position.x, 0.0, "아직 대기")
+	path.advance(0.35)
+	_near(train[0].position.x - train[2].position.x, 20.0, "모두 출발한 뒤 간격")
+	path.clear_agents()
+	path.is_loop = true
+	path.add_agents(train, 10.0)
+	_near(path.get_agent_progress(train[1]), 0.95, "닫힌 경로는 뒤로 이어 배치")
+	var empty := CatPathFollower2D.new()
+	root.add_child(empty)
+	empty.add_agents(_nodes(2), 10.0)
+	_check(empty.agent_count == 2, "빈 경로도 안전하다")
+
+
+func _test_markers() -> void:
+	var path := _line(100.0)
+	var node := _nodes(1)[0]
+	path.target = node
+	path.markers = {&"c": 1.0, &"b": 0.5, &"a": 0.2}
+	var log: Array[String] = []
+	path.marker_reached.connect(func(marker: StringName, who: CanvasItem) -> void: log.append(marker if who == node else "?"))
+	path.completed.connect(func() -> void: log.append("done"))
+	path.play()
+	path.advance(0.1)
+	_check(log.is_empty(), "아직 지나지 않음")
+	path.advance(0.1)
+	path.advance(0.0)
+	path.advance(0.01)
+	_check(log == ["a"], "한 번만 알림 %s" % [log])
+	log.clear()
+	path.advance(0.5)
+	path.advance(0.5)
+	_check(log == ["b", "c", "a"], "바퀴 넘김 %s" % [log])
+	path.stop()
+	log.clear()
+	path.advance(1.0)
+	_check(log.is_empty(), "멈춰 있으면 알리지 않음")
+	path.loop_type = CatPathFollower2D.LoopType.NONE
+	path.play()
+	path.advance(5.0)
+	_check(log == ["a", "b", "c", "done"], "지나간 순서대로, 완료보다 먼저 %s" % [log])
+	path.stop()
+	log.clear()
+	path.loop_type = CatPathFollower2D.LoopType.YOYO
+	path.play()
+	for i in 20:
+		path.advance(0.0999)
+	_check(log == ["a", "b", "c", "b", "a"], "왕복 %s" % [log])
+	path.stop()
+	log.clear()
+	path.loop_type = CatPathFollower2D.LoopType.RESTART
+	path.is_loop = true
+	path.start_offset = 0.9
+	path.markers = {&"zero": 0.0, &"b": 0.5}
+	path.play()
+	for i in 20:
+		path.advance(0.1)
+	_check(log == ["zero", "b", "zero", "b"], "닫힌 경로의 이음매 %s" % [log])
+	path.pause()
+	path.start_offset = 0.0
+	log.clear()
+	var agents := _nodes(2)
+	var seen: Array = []
+	path.marker_reached.connect(func(marker: StringName, who: CanvasItem) -> void:
+		seen.append([marker, agents.find(who)])
+		path.remove_agent(who))
+	path.add_agents(agents, path.get_path_length() * 0.1)
+	path.advance(0.45)
+	path.advance(0.2)
+	_check(seen.has([&"b", 0]) and path.agent_count == 0, "신호 안에서 에이전트 제거 %s" % [seen])
+	path.set_marker(&"new", 0.3)
+	path.remove_marker(&"b")
+	_check(path.markers.has(&"new") and not path.markers.has(&"b"), "지점 추가·삭제")
+
+
+## 지점마다 바퀴당 정확히 한 번 알리는지 무작위 값으로 센다. 지점이 출발 위치와 같은 경우를 절반 넣는다.
+func _test_marker_counts() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	var bad := 0
+	for run in 400:
+		var path := _line(100.0, true)
+		var yoyo := run % 2 == 1
+		path.loop_type = CatPathFollower2D.LoopType.YOYO if yoyo else CatPathFollower2D.LoopType.RESTART
+		path.start_offset = random.randf() if run % 3 else random.randi_range(0, 10) / 10.0
+		path.markers = {&"m": path.start_offset if run % 4 < 2 else random.randf()}
+		path.target = _nodes(1)[0]
+		var agent := _nodes(1)[0]
+		path.add_agent(agent)
+		var counts := {path.target: 0, agent: 0}
+		path.marker_reached.connect(func(_marker: StringName, who: CanvasItem) -> void: counts[who] += 1)
+		path.play()
+		var dt := random.randf_range(0.003, 0.3) if run % 5 else 0.1
+		var steps := ceili(6.0 / dt)
+		for i in steps:
+			path.advance(dt)
+		# 바퀴 끝에 걸친 마지막 한 번은 반올림에 따라 들어갈 수도 있다.
+		var total := steps * dt
+		var m := fposmod(path.markers[&"m"] - path.start_offset, 1.0)
+		var expected := 0
+		var loose := 0
+		for lap in ceili(total) + 1:
+			var at := lap + (1.0 - m if yoyo and lap % 2 == 1 else m)
+			if m == 0.0:
+				at = lap + 1.0
+			if at < total - 0.0001:
+				expected += 1
+			elif at < total + 0.0001:
+				loose += 1
+		for who: Variant in counts:
+			if counts[who] < expected or counts[who] > expected + loose:
+				bad += 1
+				if bad <= 3:
+					printerr("run %d yoyo %s offset %s m %s dt %s: %d (기대 %d)" % [run, yoyo, path.start_offset, m, dt, counts[who], expected])
+		path.target.free()
+		agent.free()
+		path.free()
+	_check(bad == 0, "지점 신호 횟수가 다른 경우 %d건" % bad)

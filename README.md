@@ -10,7 +10,7 @@ Unity용으로 만든 CAT 패키지들을 Godot 4.7+ 애드온으로 옮겨 모�
 | [cat_text_fx](addons/cat_text_fx/README.md) · [기능 소개 페이지](https://zzamjak-cloud.github.io/Godot_Addon/cat_text_fx/) | 1.0.0 | 텍스트 외곽선·글로우·곡선·글자 애니메이션·마스크 흐름 | [TMPEffect](https://github.com/zzamjak-cloud/TMPEffect) |
 | [cat_ocean_flow](addons/cat_ocean_flow/README.md) · [기능 소개 페이지](https://zzamjak-cloud.github.io/Godot_Addon/cat_ocean_flow/) | 1.0.0 | 카툰 바다·강 물 표현(포말·깊이 색·셀 거품·파도). 필요: cat_core >= 1.0.0 | OceanFlow (Unity URP) |
 | [cat_uv_pattern_flow](addons/cat_uv_pattern_flow/README.md) · [기능 소개 페이지](https://zzamjak-cloud.github.io/Godot_Addon/cat_uv_pattern_flow/) | 1.1.0 | 패턴 텍스처 UV 스크롤·회전·왜곡·그라데이션 색, 스프라이트 시트 그리드 흐름, 무늬 화면 전환. 의존 없음 | [UVPatternFlow](https://github.com/zzamjak-cloud/UVPatternFlow) |
-| [cat_path_follower](addons/cat_path_follower/README.md) · [기능 소개 페이지](https://zzamjak-cloud.github.io/Godot_Addon/cat_path_follower/) | 1.0.0 | 2D·3D 베지어 경로 이동(에이전트·실행 중 편집·스냅샷 모핑)과 경로를 따라 흐르는 타일 리본. 의존 없음 | [PathFollower](https://github.com/zzamjak-cloud/PathFollower) |
+| [cat_path_follower](addons/cat_path_follower/README.md) · [기능 소개 페이지](https://zzamjak-cloud.github.io/Godot_Addon/cat_path_follower/) | 1.1.0 | 2D·3D 베지어 경로 이동(에이전트·이벤트 지점·실행 중 편집·스냅샷 모핑)과 경로를 따라 흐르는 타일 리본. 의존 없음 | [PathFollower](https://github.com/zzamjak-cloud/PathFollower) |
 
 ## 설치
 
@@ -28,7 +28,7 @@ Unity용으로 만든 CAT 패키지들을 Godot 4.7+ 애드온으로 옮겨 모�
     "cat_text_fx": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_text_fx/v1.0.0", "subfolder": "addons/cat_text_fx" },
     "cat_ocean_flow": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_ocean_flow/v1.0.0", "subfolder": "addons/cat_ocean_flow" },
     "cat_uv_pattern_flow": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_uv_pattern_flow/v1.1.0", "subfolder": "addons/cat_uv_pattern_flow" },
-    "cat_path_follower": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_path_follower/v1.0.0", "subfolder": "addons/cat_path_follower" }
+    "cat_path_follower": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git", "checkout": "cat_path_follower/v1.1.0", "subfolder": "addons/cat_path_follower" }
   }
 }
 ```

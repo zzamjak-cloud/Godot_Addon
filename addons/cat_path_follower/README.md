@@ -62,6 +62,7 @@ path.use_model_front = true    # 모델의 앞이 +Z일 때
 | `is_loop` | false | 마지막 정점과 첫 정점을 잇는 닫힌 경로 |
 | `target` | 없음 | 움직일 노드. `Control`은 중심이 경로 위에 놓임 |
 | `duration` | 5.0 | 경로 전체를 이동하는 시간(초) |
+| `speed` | 0 | 이동 속도(2D px/s, 3D m/s, 노드 로컬 기준). 0보다 크면 `duration` 대신 쓰며 경로 길이가 바뀌어도 속도가 같음 |
 | `movement_curve` | 없음 | 시간에 따른 위치 비율(`Curve`). 비우면 등속 |
 | `start_offset` | 0 | 시작 위치(0~1) |
 | `follow_rotation` | false | 진행 방향으로 회전(에이전트 포함) |
@@ -73,19 +74,49 @@ path.use_model_front = true    # 모델의 앞이 +Z일 때
 | `play()` / `pause()` / `stop()` | 재생 / 위치를 유지하고 멈춤 / 멈추고 처음으로 |
 | `set_progress(t)` | 진행 시간 지정(0~1). 이징과 오프셋 적용 전 값 |
 | `advance(dt)` | 직접 시간을 진행시킴 |
+| `get_lap_time()` | 경로를 한 번 지나는 시간(초) |
 | `progress`, `is_playing` | 경로 위 현재 위치(0~1), 재생 중인지(읽기 전용) |
 | `completed` | `NONE`에서 끝에 도달했을 때 신호 |
 | `looped` | 한 바퀴마다(`YOYO`는 방향이 바뀔 때마다) 신호 |
+
+![speed](../../docs/media/cat_path_follower/15_speed.gif)
+
+`speed`와 `movement_curve`를 함께 쓰면 `speed`는 평균 속도가 됩니다.
 
 `NONE`으로 끝난 뒤 다시 재생하려면 `stop()` 다음에 `play()`를 부릅니다.
 
 ## 에이전트
 
-![agents](../../docs/media/cat_path_follower/06_agents.gif)
+![agents](../../docs/media/cat_path_follower/06_agents.gif) ![agent spacing](../../docs/media/cat_path_follower/14_agent_spacing.gif)
 
 여러 노드를 각자 등록한 시점부터 같은 경로로 보냅니다. `play()`·`pause()`와 상관없이 움직입니다.
 
-`add_agent(node)`(이미 있으면 처음부터), `remove_agent(node)`, `clear_agents()`, `get_agent_progress(node)`(없으면 -1), `agent_count`. 해제된 노드는 자동으로 빠집니다.
+| 멤버 | 설명 |
+|---|---|
+| `add_agent(node, start = 0)` | 등록. `start`는 출발할 진행 시간(0~1). 이미 있으면 다시 시작 |
+| `add_agents(nodes, spacing = 0)` | 여러 노드를 한 줄로 등록. 첫 노드가 맨 앞. `spacing`은 노드 사이 거리(px, m), 0이면 경로 전체에 고르게 |
+| `remove_agent(node)` / `clear_agents()` | 등록 해제. 해제된 노드는 자동으로 빠짐 |
+| `get_agent_progress(node)`, `agent_count` | 현재 위치(없으면 -1), 등록된 수 |
+
+- 열린 경로나 `YOYO`에서 `spacing`을 주면 뒤쪽 노드는 출발점에서 기다렸다가 차례로 나갑니다.
+- 간격은 등록할 때의 경로 길이로 계산하므로, 그 뒤 경로가 길어지면 간격도 함께 벌어집니다. `movement_curve`가 있으면 위치에 따라 간격이 달라집니다.
+
+## 이벤트 지점
+
+![markers](../../docs/media/cat_path_follower/16_markers.gif)
+
+경로 위 지점에 이름을 붙여 두면 `target`이나 에이전트가 지날 때 신호를 받습니다. 소리, 문 열기, 공격 판정 등에 씁니다.
+
+```gdscript
+path.markers = {&"문": 0.3, &"출구": 0.9}     # 이름: 경로 길이의 비율(0~1)
+path.marker_reached.connect(func(marker_name: StringName, node: Node) -> void:
+    if marker_name == &"문":
+        door.open())
+```
+
+- 인스펙터의 `markers`에서도 편집하며 뷰포트에 위치가 표시됩니다. 코드에서는 `set_marker(name, position)`, `remove_marker(name)`도 씁니다.
+- `YOYO`에서는 되돌아올 때도 알립니다. `set_progress()`로 옮길 때는 알리지 않습니다.
+- 열린 경로의 0 지점은 출발점이라 `RESTART`에서 알리지 않습니다. 한 바퀴를 알려면 `looped`를 씁니다.
 
 ## 경로 만들기와 편집
 
@@ -137,7 +168,7 @@ path.switch_to_snapshot(1, 0.0)     # 즉시
 | `tile_length` | 0 | 타일 길이(px). 0 = 두께에 맞춰 비율 유지 |
 | `flip_x` / `flip_y` | false | 그림 뒤집기 |
 | `sample_interval` | 10 | 곡선을 나누는 간격(px) |
-| `enable_scroll` | true | 닫힌 경로에서 `duration`에 한 바퀴씩 흐름 |
+| `enable_scroll` | true | 닫힌 경로에서 물체와 같은 속도(`duration` 또는 `speed`)로 흐름 |
 | `invert_scroll` | false | 반대로 흐름 |
 
 - 닫힌 경로에서는 이음매가 맞게 타일 길이를 조금 조정합니다. 실제 값은 `effective_tile_length`입니다.

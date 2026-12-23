@@ -48,7 +48,7 @@ const _MITER_LIMIT := 2.0
 		queue_redraw()
 
 @export_group("스크롤")
-## 닫힌 경로에서 부모의 duration에 한 바퀴씩 진행 방향으로 흐른다.
+## 닫힌 경로에서 부모와 같은 속도(duration 또는 speed)로 진행 방향으로 흐른다.
 @export var enable_scroll: bool = true:
 	set(v):
 		enable_scroll = v
@@ -96,9 +96,9 @@ func _process(delta: float) -> void:
 
 ## dt초만큼 띠를 흘린다. 닫힌 경로에서만 움직인다.
 func advance(dt: float) -> void:
-	if _follower == null or not _follower.is_loop or _follower.duration <= 0.0:
+	if _follower == null or not _follower.is_loop:
 		return
-	_scroll = fposmod(_scroll + dt / _follower.duration * _tile_count * (-1.0 if invert_scroll else 1.0), 1.0)
+	_scroll = fposmod(_scroll + dt / _follower.get_lap_time() * _tile_count * (-1.0 if invert_scroll else 1.0), 1.0)
 	RenderingServer.canvas_item_set_instance_shader_parameter(get_canvas_item(), &"ribbon_scroll", _scroll)
 
 
