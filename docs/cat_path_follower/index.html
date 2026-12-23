@@ -41,7 +41,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
 /* 히어로 */
-.hero { padding-block: 56px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: center; }
+.lang-bar { display: flex; justify-content: flex-end; padding-top: 14px; }
+.lang { font: 700 14px var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; min-height: 40px; padding: 6px 16px; cursor: pointer; }
+.lang:hover { background: var(--panel-2); }
+.hero { padding-block: 24px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: center; }
 .eyebrow { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); margin: 0 0 14px; }
 .hero h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: 1.02; margin: 0 0 18px; letter-spacing: -.01em; text-wrap: balance;
   text-shadow: 0 0 0 transparent, 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 0 28px rgba(255,177,59,.35); }
@@ -100,7 +103,7 @@ footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var
 
 @media (max-width: 860px) {
   .hero, .feature, .split { grid-template-columns: minmax(0, 1fr); }
-  .hero { padding-block: 32px 28px; gap: 24px; }
+  .hero { padding-block: 16px 28px; gap: 24px; }
   .feature { gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -109,38 +112,40 @@ html { scroll-behavior: smooth; }
 </head>
 <body>
 
+<div class="wrap lang-bar"><button class="lang" id="lang-toggle" type="button" lang="en">English</button></div>
+
 <header class="wrap hero">
   <div>
     <p class="eyebrow">Godot 4.7+ Addon · GDScript · MIT</p>
     <h1>CAT <span class="hl">Path Follower</span></h1>
-    <p class="lead">베지어 경로를 따라 노드를 움직이고, 실행 중에 경로를 바꾸거나 다른 모양으로 변하게 합니다. 경로를 따라 흐르는 컨베이어 벨트와 체인도 그립니다. 2D 전용 노드와 3D 전용 노드를 따로 제공합니다. Unity용 PathFollower를 Godot으로 옮겼습니다.</p>
+    <p class="lead" data-en="Move nodes along Bezier paths, edit the path while the game runs, or morph it into another shape. It also draws conveyor belts and chains that flow along the path. 2D and 3D each have their own nodes. Ported to Godot from PathFollower for Unity.">베지어 경로를 따라 노드를 움직이고, 실행 중에 경로를 바꾸거나 다른 모양으로 변하게 합니다. 경로를 따라 흐르는 컨베이어 벨트와 체인도 그립니다. 2D 전용 노드와 3D 전용 노드를 따로 제공합니다. Unity용 PathFollower를 Godot으로 옮겼습니다.</p>
     <ul class="meta">
       <li>2D · UI · 3D</li>
-      <li>등속 이동</li>
-      <li>다른 애드온 의존 없음</li>
-      <li>Forward+ · Compatibility 확인</li>
+      <li data-en="Constant speed">등속 이동</li>
+      <li data-en="No other addons needed">다른 애드온 의존 없음</li>
+      <li data-en="Tested on Forward+ · Compatibility">Forward+ · Compatibility 확인</li>
     </ul>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">GitHub에서 받기</a>
-      <a class="btn ghost" href="#install">설치 방법</a>
+      <a class="btn primary" href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener" data-en="Get it on GitHub">GitHub에서 받기</a>
+      <a class="btn ghost" href="#install" data-en="How to install">설치 방법</a>
     </div>
   </div>
   <div class="hero-video">
-    <video src="../media/cat_path_follower/intro.mp4" poster="../media/cat_path_follower/intro_poster.jpg" autoplay muted loop controls playsinline preload="auto" aria-label="선 하나가 벨트가 되고, 고양이 상자들이 별, 하트, 고양이 모양 경로를 따라가다가 화면이 기울며 3D 경로로 이어지는 CAT Path Follower 소개 영상"></video>
+    <video src="../media/cat_path_follower/intro.mp4" poster="../media/cat_path_follower/intro_poster.jpg" data-en-src="../media/cat_path_follower/intro_en.mp4" data-en-poster="../media/cat_path_follower/intro_en_poster.jpg" autoplay muted loop controls playsinline preload="auto" aria-label="선 하나가 벨트가 되고, 고양이 상자들이 별, 하트, 고양이 모양 경로를 따라가다가 화면이 기울며 3D 경로로 이어지는 CAT Path Follower 소개 영상" data-en-label="CAT Path Follower intro: a line becomes a belt, cat boxes follow star, heart and cat shaped paths, then the view tips into 3D"></video>
   </div>
 </header>
 
-<nav class="toc" aria-label="기능 목차">
+<nav class="toc" aria-label="기능 목차" data-en-label="Features">
   <div class="wrap">
-    <a class="group" href="#move">이동</a>
-    <a href="#follow">따라가기</a><a href="#loop">루프</a><a href="#speed">속도</a><a href="#agents">에이전트</a><a href="#spacing">줄 세우기</a><a href="#markers">이벤트</a>
-    <a class="group" href="#path">경로</a>
-    <a href="#shapes">모양</a><a href="#tools">도구</a><a href="#runtime">실행 중 편집</a><a href="#morphing">모핑</a>
-    <a class="group" href="#ribbon">타일 리본</a>
-    <a href="#belt">스크롤</a><a href="#conveyor">컨베이어</a>
+    <a class="group" href="#move" data-en="Movement">이동</a>
+    <a href="#follow" data-en="Follow">따라가기</a><a href="#loop" data-en="Loop">루프</a><a href="#speed" data-en="Speed">속도</a><a href="#agents" data-en="Agents">에이전트</a><a href="#spacing" data-en="Line up">줄 세우기</a><a href="#markers" data-en="Events">이벤트</a>
+    <a class="group" href="#path" data-en="Path">경로</a>
+    <a href="#shapes" data-en="Shapes">모양</a><a href="#tools" data-en="Tools">도구</a><a href="#runtime" data-en="Runtime editing">실행 중 편집</a><a href="#morphing" data-en="Morphing">모핑</a>
+    <a class="group" href="#ribbon" data-en="Tiled ribbon">타일 리본</a>
+    <a href="#belt" data-en="Scroll">스크롤</a><a href="#conveyor" data-en="Conveyor">컨베이어</a>
     <a class="group" href="#three-d">3D</a>
-    <a href="#follow3d">회전</a><a href="#tilt3d">기울기</a><a href="#conveyor3d">3D 벨트</a><a href="#morphing3d">3D 모핑</a>
-    <a class="group" href="#install">설치</a>
+    <a href="#follow3d" data-en="Rotation">회전</a><a href="#tilt3d" data-en="Tilt">기울기</a><a href="#conveyor3d" data-en="3D belt">3D 벨트</a><a href="#morphing3d" data-en="3D morphing">3D 모핑</a>
+    <a class="group" href="#install" data-en="Install">설치</a>
   </div>
 </nav>
 
@@ -148,20 +153,20 @@ html { scroll-behavior: smooth; }
 
   <section id="move" aria-labelledby="move-h">
     <div class="group-head">
-      <h2 id="move-h">이동</h2>
-      <p><code>CatPathFollower2D</code>는 Path2D를 확장한 노드입니다. 경로는 제자리에 있고 <code>target</code>으로 지정한 노드가 움직입니다. 3D에서는 <code>CatPathFollower3D</code>를 같은 방법으로 씁니다.</p>
+      <h2 id="move-h" data-en="Movement">이동</h2>
+      <p data-en="&lt;code&gt;CatPathFollower2D&lt;/code&gt; extends Path2D. The path stays in place and the node you set as &lt;code&gt;target&lt;/code&gt; moves. In 3D, use &lt;code&gt;CatPathFollower3D&lt;/code&gt; the same way."><code>CatPathFollower2D</code>는 Path2D를 확장한 노드입니다. 경로는 제자리에 있고 <code>target</code>으로 지정한 노드가 움직입니다. 3D에서는 <code>CatPathFollower3D</code>를 같은 방법으로 씁니다.</p>
     </div>
 
     <article class="feature" id="follow">
-      <div class="media"><video src="../media/cat_path_follower/01_follow.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="화살 두 개가 물결 경로를 따라가고 하나만 진행 방향으로 회전하는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/01_follow.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="화살 두 개가 물결 경로를 따라가고 하나만 진행 방향으로 회전하는 시연" data-en-label="Two arrows follow a wavy path and only one turns with it"></video></div>
       <div>
-        <h3>경로 따라가기 <code>target</code></h3>
-        <p class="desc">Node2D와 Control을 움직입니다. 정점 간격이 달라도 속도가 일정합니다.</p>
+        <h3 data-en="Follow a path">경로 따라가기 <code>target</code></h3>
+        <p class="desc" data-en="Moves Node2D and Control nodes. Speed stays constant even when the points are unevenly spaced.">Node2D와 Control을 움직입니다. 정점 간격이 달라도 속도가 일정합니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>target</th><td>움직일 노드. Control은 중심이 경로 위에 놓임</td></tr>
-          <tr><th>duration</th><td>경로 전체를 이동하는 시간, 초 (기본 5)</td></tr>
-          <tr><th>follow_rotation</th><td>진행 방향으로 회전 (기본 false)</td></tr>
-          <tr><th>start_offset</th><td>시작 위치 0~1 (기본 0)</td></tr>
+          <tr><th>target</th><td data-en="Node to move. A Control is centered on the path">움직일 노드. Control은 중심이 경로 위에 놓임</td></tr>
+          <tr><th>duration</th><td data-en="Time to travel the whole path, in seconds (default 5)">경로 전체를 이동하는 시간, 초 (기본 5)</td></tr>
+          <tr><th>follow_rotation</th><td data-en="Rotate toward the direction of travel (default false)">진행 방향으로 회전 (기본 false)</td></tr>
+          <tr><th>start_offset</th><td data-en="Start position 0–1 (default 0)">시작 위치 0~1 (기본 0)</td></tr>
         </table></div>
 <pre>path.target = $Player
 path.duration = 3.0
@@ -169,15 +174,15 @@ path.follow_rotation = true</pre>
       </div>
     </article>
     <article class="feature" id="loop">
-      <div class="media"><video src="../media/cat_path_follower/02_loop_type.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="네 화살이 각각 멈춤, 반복, 왕복, 이징 왕복으로 움직이는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/02_loop_type.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="네 화살이 각각 멈춤, 반복, 왕복, 이징 왕복으로 움직이는 시연" data-en-label="Four arrows stop, restart, go back and forth, and do so with easing"></video></div>
       <div>
-        <h3>루프와 이징 <code>loop_type</code></h3>
-        <p class="desc">끝에서 멈추거나, 처음부터 다시 가거나, 되돌아옵니다. Curve를 넣으면 가속과 감속을 줄 수 있습니다.</p>
+        <h3 data-en="Loops and easing">루프와 이징 <code>loop_type</code></h3>
+        <p class="desc" data-en="Stop at the end, start over, or go back and forth. Add a Curve to speed up and slow down.">끝에서 멈추거나, 처음부터 다시 가거나, 되돌아옵니다. Curve를 넣으면 가속과 감속을 줄 수 있습니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>loop_type</th><td>NONE, RESTART, YOYO (기본 RESTART)</td></tr>
-          <tr><th>movement_curve</th><td>시간에 따른 위치 비율. 비우면 등속</td></tr>
-          <tr><th>completed / looped</th><td>끝 도달 / 한 바퀴 신호</td></tr>
-          <tr><th>play / pause / stop</th><td>재생 / 멈춤 / 처음으로</td></tr>
+          <tr><th>loop_type</th><td data-en="NONE, RESTART, YOYO (default RESTART)">NONE, RESTART, YOYO (기본 RESTART)</td></tr>
+          <tr><th>movement_curve</th><td data-en="Position over time. Empty = constant speed">시간에 따른 위치 비율. 비우면 등속</td></tr>
+          <tr><th>completed / looped</th><td data-en="Signals: reached the end / finished a lap">끝 도달 / 한 바퀴 신호</td></tr>
+          <tr><th>play / pause / stop</th><td data-en="Play / pause / back to the start">재생 / 멈춤 / 처음으로</td></tr>
         </table></div>
 <pre>path.loop_type = CatPathFollower2D.LoopType.NONE
 path.play()
@@ -185,26 +190,26 @@ await path.completed</pre>
       </div>
     </article>
     <article class="feature" id="speed">
-      <div class="media"><video src="../media/cat_path_follower/15_speed.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="크기가 다른 두 원형 벨트에서 화살이 같은 속도로 도는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/15_speed.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="크기가 다른 두 원형 벨트에서 화살이 같은 속도로 도는 시연" data-en-label="Arrows move at the same speed on two round belts of different sizes"></video></div>
       <div>
-        <h3>이동 속도 <code>speed</code></h3>
-        <p class="desc">시간 대신 속도로 움직입니다. 경로가 길어지거나 짧아져도 속도가 같습니다.</p>
+        <h3 data-en="Speed">이동 속도 <code>speed</code></h3>
+        <p class="desc" data-en="Move at a set speed instead of a set time. The speed stays the same when the path gets longer or shorter.">시간 대신 속도로 움직입니다. 경로가 길어지거나 짧아져도 속도가 같습니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>speed</th><td>px/s 또는 m/s (기본 0 = duration 사용)</td></tr>
-          <tr><th>get_lap_time()</th><td>한 번 지나는 시간, 초</td></tr>
+          <tr><th>speed</th><td data-en="px/s or m/s (default 0 = use duration)">px/s 또는 m/s (기본 0 = duration 사용)</td></tr>
+          <tr><th>get_lap_time()</th><td data-en="Time for one pass, in seconds">한 번 지나는 시간, 초</td></tr>
         </table></div>
-<pre>path.speed = 200.0   # 3D는 4.0처럼 m/s</pre>
+<pre data-en="path.speed = 200.0   # in 3D, m/s such as 4.0">path.speed = 200.0   # 3D는 4.0처럼 m/s</pre>
       </div>
     </article>
     <article class="feature" id="agents">
-      <div class="media"><video src="../media/cat_path_follower/06_agents.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="8자 경로에 화살이 하나씩 추가되어 줄지어 도는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/06_agents.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="8자 경로에 화살이 하나씩 추가되어 줄지어 도는 시연" data-en-label="Arrows join a figure-eight path one by one"></video></div>
       <div>
-        <h3>에이전트 <code>add_agent</code></h3>
-        <p class="desc">여러 노드를 시간차로 등록하면 각자 독립된 시간으로 같은 경로를 돕니다. 적 행렬이나 컨베이어 위 물건에 씁니다.</p>
+        <h3 data-en="Agents">에이전트 <code>add_agent</code></h3>
+        <p class="desc" data-en="Register nodes one after another and each follows the same path on its own clock. Good for enemy waves or items on a conveyor.">여러 노드를 시간차로 등록하면 각자 독립된 시간으로 같은 경로를 돕니다. 적 행렬이나 컨베이어 위 물건에 씁니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>add_agent(node)</th><td>지금부터 경로를 따라가게 등록</td></tr>
-          <tr><th>remove_agent / clear_agents</th><td>등록 해제</td></tr>
-          <tr><th>get_agent_progress(node)</th><td>현재 위치 0~1, 없으면 -1</td></tr>
+          <tr><th>add_agent(node)</th><td data-en="Start following the path from now">지금부터 경로를 따라가게 등록</td></tr>
+          <tr><th>remove_agent / clear_agents</th><td data-en="Unregister">등록 해제</td></tr>
+          <tr><th>get_agent_progress(node)</th><td data-en="Current position 0–1, or -1 if not registered">현재 위치 0~1, 없으면 -1</td></tr>
         </table></div>
 <pre>for enemy in enemies:
     path.add_agent(enemy)
@@ -212,29 +217,31 @@ await path.completed</pre>
       </div>
     </article>
     <article class="feature" id="spacing">
-      <div class="media"><video src="../media/cat_path_follower/14_agent_spacing.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="상자 여덟 개가 고르게 퍼졌다가 기차처럼 한 줄로 붙는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/14_agent_spacing.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="상자 여덟 개가 고르게 퍼졌다가 기차처럼 한 줄로 붙는 시연" data-en-label="Eight boxes spread evenly, then line up like a train"></video></div>
       <div>
-        <h3>한 줄로 배치 <code>add_agents</code></h3>
-        <p class="desc">여러 노드를 경로 전체에 고르게 나누거나, 기차처럼 일정한 거리로 잇습니다. 첫 노드가 맨 앞입니다.</p>
+        <h3 data-en="Line up nodes">한 줄로 배치 <code>add_agents</code></h3>
+        <p class="desc" data-en="Spread nodes evenly over the whole path, or link them at a fixed distance like a train. The first node leads.">여러 노드를 경로 전체에 고르게 나누거나, 기차처럼 일정한 거리로 잇습니다. 첫 노드가 맨 앞입니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>add_agents(nodes, spacing)</th><td>spacing은 노드 사이 거리, 0 = 고르게</td></tr>
-          <tr><th>add_agent(node, start)</th><td>시작 위치 0~1</td></tr>
+          <tr><th>add_agents(nodes, spacing)</th><td data-en="spacing is the distance between nodes, 0 = even">spacing은 노드 사이 거리, 0 = 고르게</td></tr>
+          <tr><th>add_agent(node, start)</th><td data-en="Start position 0–1">시작 위치 0~1</td></tr>
         </table></div>
-<pre>path.add_agents(crates)         # 고르게
+<pre data-en="path.add_agents(crates)         # evenly
+path.add_agents(wagons, 60.0)   # 60px apart">path.add_agents(crates)         # 고르게
 path.add_agents(wagons, 60.0)   # 60px 간격</pre>
       </div>
     </article>
     <article class="feature" id="markers">
-      <div class="media"><video src="../media/cat_path_follower/16_markers.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="화살이 문을 지날 때마다 문이 켜지는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/16_markers.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="화살이 문을 지날 때마다 문이 켜지는 시연" data-en-label="Gates light up as arrows pass through"></video></div>
       <div>
-        <h3>이벤트 지점 <code>marker_reached</code></h3>
-        <p class="desc">경로 위에 이름 붙인 지점을 지날 때 신호를 보냅니다. target과 에이전트 모두 알립니다.</p>
+        <h3 data-en="Event markers">이벤트 지점 <code>marker_reached</code></h3>
+        <p class="desc" data-en="Emits a signal when something passes a named point on the path. Works for the target and for agents.">경로 위에 이름 붙인 지점을 지날 때 신호를 보냅니다. target과 에이전트 모두 알립니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>markers</th><td>이름: 위치 0~1</td></tr>
-          <tr><th>marker_reached(name, node)</th><td>지나간 지점과 노드</td></tr>
-          <tr><th>set_marker / remove_marker</th><td>실행 중 추가·삭제</td></tr>
+          <tr><th>markers</th><td data-en="Name: position 0–1">이름: 위치 0~1</td></tr>
+          <tr><th>marker_reached(name, node)</th><td data-en="The marker and the node that passed it">지나간 지점과 노드</td></tr>
+          <tr><th>set_marker / remove_marker</th><td data-en="Add or remove at runtime">실행 중 추가·삭제</td></tr>
         </table></div>
-<pre>path.markers = {&amp;"문": 0.3}
+<pre data-en="path.markers = {&amp;amp;&quot;door&quot;: 0.3}
+path.marker_reached.connect(_on_marker_reached)">path.markers = {&amp;"문": 0.3}
 path.marker_reached.connect(_on_marker_reached)</pre>
       </div>
     </article>
@@ -242,19 +249,19 @@ path.marker_reached.connect(_on_marker_reached)</pre>
 
   <section id="path" aria-labelledby="path-h">
     <div class="group-head">
-      <h2 id="path-h">경로</h2>
-      <p>에디터에서는 Path2D 도구로, 실행 중에는 코드로 경로를 바꿉니다.</p>
+      <h2 id="path-h" data-en="Path">경로</h2>
+      <p data-en="Edit the path with the Path2D tools in the editor, or from code at runtime.">에디터에서는 Path2D 도구로, 실행 중에는 코드로 경로를 바꿉니다.</p>
     </div>
 
     <article class="feature" id="shapes">
-      <div class="media"><video src="../media/cat_path_follower/03_shapes.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="원, 육각형, 둥근 사각형, 별 경로가 차례로 나오는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/03_shapes.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="원, 육각형, 둥근 사각형, 별 경로가 차례로 나오는 시연" data-en-label="Circle, hexagon, rounded square and star paths in turn"></video></div>
       <div>
-        <h3>모양 생성 <code>set_circle</code></h3>
-        <p class="desc">원, 정다각형, 별 경로를 한 줄로 만듭니다. 중심은 노드 원점입니다.</p>
+        <h3 data-en="Make shapes">모양 생성 <code>set_circle</code></h3>
+        <p class="desc" data-en="Make circle, regular polygon and star paths in one line, centered on the node origin.">원, 정다각형, 별 경로를 한 줄로 만듭니다. 중심은 노드 원점입니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>set_circle</th><td>반지름, 정점 수 (기본 4)</td></tr>
-          <tr><th>set_polygon</th><td>변 수, 반지름, 각도, 모서리 둥글기 0~1</td></tr>
-          <tr><th>set_star</th><td>끝 수, 바깥·안쪽 반지름, 각도</td></tr>
+          <tr><th>set_circle</th><td data-en="Radius, number of points (default 4)">반지름, 정점 수 (기본 4)</td></tr>
+          <tr><th>set_polygon</th><td data-en="Sides, radius, angle, corner rounding 0–1">변 수, 반지름, 각도, 모서리 둥글기 0~1</td></tr>
+          <tr><th>set_star</th><td data-en="Number of tips, outer and inner radius, angle">끝 수, 바깥·안쪽 반지름, 각도</td></tr>
         </table></div>
 <pre>path.set_circle(220.0)
 path.set_polygon(4, 240.0, 45.0, 0.5)
@@ -262,48 +269,52 @@ path.set_star(5, 250.0, 110.0)</pre>
       </div>
     </article>
     <article class="feature" id="tools">
-      <div class="media"><video src="../media/cat_path_follower/04_edit_tools.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="별 경로가 커지고 돌고 부드러워지는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/04_edit_tools.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="별 경로가 커지고 돌고 부드러워지는 시연" data-en-label="A star path grows, rotates and becomes smooth"></video></div>
       <div>
-        <h3>경로 도구 <code>relax_path</code></h3>
-        <p class="desc">무게중심을 기준으로 밀어내고, 돌리고, 배율을 바꿉니다. Relax는 모든 핸들을 이웃 정점에 맞춰 부드럽게 만듭니다.</p>
+        <h3 data-en="Path tools">경로 도구 <code>relax_path</code></h3>
+        <p class="desc" data-en="Expand, rotate and scale around the center of the path. Relax smooths every handle to fit its neighboring points.">무게중심을 기준으로 밀어내고, 돌리고, 배율을 바꿉니다. Relax는 모든 핸들을 이웃 정점에 맞춰 부드럽게 만듭니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>expand_path(px)</th><td>밀어내기, 음수면 줄임</td></tr>
-          <tr><th>rotate_path(deg)</th><td>회전, 양수 = 시계 방향</td></tr>
-          <tr><th>scale_path(factor)</th><td>배율</td></tr>
-          <tr><th>relax_path()</th><td>핸들 자동 조정</td></tr>
+          <tr><th>expand_path(px)</th><td data-en="Push outward, negative shrinks">밀어내기, 음수면 줄임</td></tr>
+          <tr><th>rotate_path(deg)</th><td data-en="Rotate, positive = clockwise">회전, 양수 = 시계 방향</td></tr>
+          <tr><th>scale_path(factor)</th><td data-en="Scale">배율</td></tr>
+          <tr><th>relax_path()</th><td data-en="Adjust handles automatically">핸들 자동 조정</td></tr>
         </table></div>
 <pre>path.expand_path(20.0)
 path.rotate_path(90.0)
 path.relax_path()</pre>
-        <p class="note">플러그인을 켜면 같은 기능이 인스펙터 버튼으로 나오고 Undo됩니다.</p>
+        <p class="note" data-en="With the plugin enabled, the same tools appear as inspector buttons and support Undo.">플러그인을 켜면 같은 기능이 인스펙터 버튼으로 나오고 Undo됩니다.</p>
       </div>
     </article>
     <article class="feature" id="runtime">
-      <div class="media"><video src="../media/cat_path_follower/05_runtime_edit.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="정점이 위아래로 움직이는 동안 화살이 바뀌는 경로를 따라가는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/05_runtime_edit.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="정점이 위아래로 움직이는 동안 화살이 바뀌는 경로를 따라가는 시연" data-en-label="An arrow follows a path whose points move up and down"></video></div>
       <div>
-        <h3>실행 중 편집 <code>set_point_position</code></h3>
-        <p class="desc">움직이는 중에도 정점을 더하고 옮기고 지울 수 있습니다. 같은 씬의 다른 인스턴스에는 영향을 주지 않습니다.</p>
+        <h3 data-en="Runtime editing">실행 중 편집 <code>set_point_position</code></h3>
+        <p class="desc" data-en="Add, move and remove points while things are moving. Other instances of the same scene are not affected.">움직이는 중에도 정점을 더하고 옮기고 지울 수 있습니다. 같은 씬의 다른 인스턴스에는 영향을 주지 않습니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>add_point / insert_point</th><td>정점 추가·삽입 (전역 좌표)</td></tr>
-          <tr><th>set_point_position</th><td>정점 이동 (전역 좌표)</td></tr>
-          <tr><th>remove_point / clear_points</th><td>삭제 / 비우기</td></tr>
-          <tr><th>get_point_at(t)</th><td>경로 위 전역 좌표</td></tr>
+          <tr><th>add_point / insert_point</th><td data-en="Add or insert a point (global position)">정점 추가·삽입 (전역 좌표)</td></tr>
+          <tr><th>set_point_position</th><td data-en="Move a point (global position)">정점 이동 (전역 좌표)</td></tr>
+          <tr><th>remove_point / clear_points</th><td data-en="Remove / clear all">삭제 / 비우기</td></tr>
+          <tr><th>get_point_at(t)</th><td data-en="Global position on the path">경로 위 전역 좌표</td></tr>
         </table></div>
 <pre>path.add_point(enemy.global_position)
 path.relax_path()</pre>
       </div>
     </article>
     <article class="feature" id="morphing">
-      <div class="media"><video src="../media/cat_path_follower/07_morphing.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="원 경로가 별, 꽃 모양으로 변했다가 돌아오는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/07_morphing.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="원 경로가 별, 꽃 모양으로 변했다가 돌아오는 시연" data-en-label="A circle path morphs into a star and a flower, then back"></video></div>
       <div>
-        <h3>스냅샷 모핑 <code>switch_to_snapshot</code></h3>
-        <p class="desc">경로 모양을 저장해 두고 서로 변하게 합니다. 정점 수가 같으면 부드럽게, 다르면 즉시 바뀝니다.</p>
+        <h3 data-en="Snapshot morphing">스냅샷 모핑 <code>switch_to_snapshot</code></h3>
+        <p class="desc" data-en="Save path shapes and morph between them. The change is smooth when the point counts match and instant when they differ.">경로 모양을 저장해 두고 서로 변하게 합니다. 정점 수가 같으면 부드럽게, 다르면 즉시 바뀝니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>save_as_snapshot(name)</th><td>현재 경로 저장</td></tr>
-          <tr><th>switch_to_snapshot(i, time)</th><td>전환. time을 빼면 morphing_duration</td></tr>
-          <tr><th>morphing_duration</th><td>변하는 시간, 초 (기본 0.5)</td></tr>
+          <tr><th>save_as_snapshot(name)</th><td data-en="Save the current path">현재 경로 저장</td></tr>
+          <tr><th>switch_to_snapshot(i, time)</th><td data-en="Switch. Uses morphing_duration if time is omitted">전환. time을 빼면 morphing_duration</td></tr>
+          <tr><th>morphing_duration</th><td data-en="Morph time, in seconds (default 0.5)">변하는 시간, 초 (기본 0.5)</td></tr>
         </table></div>
-<pre>path.set_star(5, 250.0, 110.0)
+<pre data-en="path.set_star(5, 250.0, 110.0)
+path.save_as_snapshot(&quot;star&quot;)
+path.set_circle(200.0, 10)
+path.rotate_path(-90.0)   # match the star&#x27;s start point
+path.switch_to_snapshot(0)">path.set_star(5, 250.0, 110.0)
 path.save_as_snapshot("별")
 path.set_circle(200.0, 10)
 path.rotate_path(-90.0)   # 시작점을 별과 맞춘다
@@ -314,21 +325,21 @@ path.switch_to_snapshot(0)</pre>
 
   <section id="ribbon" aria-labelledby="ribbon-h">
     <div class="group-head">
-      <h2 id="ribbon-h">타일 리본</h2>
-      <p><code>CatPathRibbon2D</code>을 경로의 자식으로 붙이면 텍스처를 타일로 이어 붙인 띠를 그립니다.</p>
+      <h2 id="ribbon-h" data-en="Tiled ribbon">타일 리본</h2>
+      <p data-en="Add &lt;code&gt;CatPathRibbon2D&lt;/code&gt; as a child of the path to draw a band of repeating texture tiles."><code>CatPathRibbon2D</code>을 경로의 자식으로 붙이면 텍스처를 타일로 이어 붙인 띠를 그립니다.</p>
     </div>
 
     <article class="feature" id="belt">
-      <div class="media"><video src="../media/cat_path_follower/08_ribbon.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="전기톱 날 모양 띠가 트랙을 따라 돌다가 반대로 도는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/08_ribbon.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="전기톱 날 모양 띠가 트랙을 따라 돌다가 반대로 도는 시연" data-en-label="A chainsaw-like band runs around a track, then reverses"></video></div>
       <div>
-        <h3>띠와 스크롤 <code>CatPathRibbon2D</code></h3>
-        <p class="desc">닫힌 경로에서는 이음매가 맞게 타일 길이를 조정하고 벨트처럼 흐릅니다. 스크롤은 셰이더 값 하나만 바꾸므로 가볍습니다.</p>
+        <h3 data-en="Band and scroll">띠와 스크롤 <code>CatPathRibbon2D</code></h3>
+        <p class="desc" data-en="On closed paths, the tile length is adjusted so the seam lines up, and the band flows like a belt. Scrolling is cheap because it changes only one shader value.">닫힌 경로에서는 이음매가 맞게 타일 길이를 조정하고 벨트처럼 흐릅니다. 스크롤은 셰이더 값 하나만 바꾸므로 가볍습니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>texture</th><td>이어 붙일 그림, AtlasTexture 가능</td></tr>
-          <tr><th>width</th><td>두께, px (기본 0 = 텍스처 높이)</td></tr>
-          <tr><th>tile_length</th><td>타일 길이, px (기본 0 = 비율 유지)</td></tr>
-          <tr><th>enable_scroll / invert_scroll</th><td>흐르기 / 반대로</td></tr>
-          <tr><th>flip_x / flip_y</th><td>그림 뒤집기</td></tr>
+          <tr><th>texture</th><td data-en="Image to repeat, AtlasTexture supported">이어 붙일 그림, AtlasTexture 가능</td></tr>
+          <tr><th>width</th><td data-en="Thickness, px (default 0 = texture height)">두께, px (기본 0 = 텍스처 높이)</td></tr>
+          <tr><th>tile_length</th><td data-en="Tile length, px (default 0 = keep aspect ratio)">타일 길이, px (기본 0 = 비율 유지)</td></tr>
+          <tr><th>enable_scroll / invert_scroll</th><td data-en="Flow / reverse">흐르기 / 반대로</td></tr>
+          <tr><th>flip_x / flip_y</th><td data-en="Flip the image">그림 뒤집기</td></tr>
         </table></div>
 <pre>var ribbon := CatPathRibbon2D.new()
 ribbon.texture = preload("res://chain.png")
@@ -337,13 +348,13 @@ path.add_child(ribbon)</pre>
       </div>
     </article>
     <article class="feature" id="conveyor">
-      <div class="media"><video src="../media/cat_path_follower/09_conveyor.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="굽은 컨베이어 벨트 위에서 상자들이 벨트와 같은 속도로 움직이는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/09_conveyor.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="굽은 컨베이어 벨트 위에서 상자들이 벨트와 같은 속도로 움직이는 시연" data-en-label="Boxes move with a curved conveyor belt at the same speed"></video></div>
       <div>
-        <h3>컨베이어 벨트 <code>add_agent</code></h3>
-        <p class="desc">리본은 부모의 duration 또는 speed에 맞춰 흐르므로, 에이전트로 올린 물건이 벨트와 같은 속도로 움직입니다.</p>
+        <h3 data-en="Conveyor belt">컨베이어 벨트 <code>add_agent</code></h3>
+        <p class="desc" data-en="The ribbon follows its parent&#x27;s duration or speed, so items added as agents move at the same speed as the belt.">리본은 부모의 duration 또는 speed에 맞춰 흐르므로, 에이전트로 올린 물건이 벨트와 같은 속도로 움직입니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>duration</th><td>벨트와 물건의 속도를 함께 정함</td></tr>
-          <tr><th>is_loop</th><td>닫힌 경로에서만 흐름</td></tr>
+          <tr><th>duration</th><td data-en="Sets the speed of both belt and items">벨트와 물건의 속도를 함께 정함</td></tr>
+          <tr><th>is_loop</th><td data-en="Flows only on closed paths">닫힌 경로에서만 흐름</td></tr>
         </table></div>
 <pre>path.is_loop = true
 path.duration = 9.0
@@ -356,18 +367,18 @@ path.add_agent(box)</pre>
   <section id="three-d" aria-labelledby="three-d-h">
     <div class="group-head">
       <h2 id="three-d-h">3D</h2>
-      <p>이름이 <code>3D</code>로 끝나는 노드는 Path3D를 확장합니다. 재생, 에이전트, 모양, 스냅샷의 메서드 이름은 2D와 같고 거리 단위는 m입니다.</p>
+      <p data-en="&lt;code&gt;CatPathFollower3D&lt;/code&gt; extends Path3D. Methods for playback, agents, shapes and snapshots have the same names as in 2D, and distances are in meters.">이름이 <code>3D</code>로 끝나는 노드는 Path3D를 확장합니다. 재생, 에이전트, 모양, 스냅샷의 메서드 이름은 2D와 같고 거리 단위는 m입니다.</p>
     </div>
 
     <article class="feature" id="follow3d">
-      <div class="media"><video src="../media/cat_path_follower/10_follow_3d.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="화살이 오르내리는 3D 경로를 따라가며 회전 방식이 바뀌는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/10_follow_3d.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="화살이 오르내리는 3D 경로를 따라가며 회전 방식이 바뀌는 시연" data-en-label="An arrow follows a hilly 3D path while its rotation mode changes"></video></div>
       <div>
-        <h3>3D 회전 <code>CatPathFollower3D</code></h3>
-        <p class="desc">경사를 따라 기울거나, 세운 채 좌우로만 돕니다. 노드의 크기는 유지됩니다.</p>
+        <h3 data-en="3D rotation">3D 회전 <code>CatPathFollower3D</code></h3>
+        <p class="desc" data-en="Pitch with the slope, or stay upright and only turn left and right. The node keeps its scale.">경사를 따라 기울거나, 세운 채 좌우로만 돕니다. 노드의 크기는 유지됩니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>follow_rotation</th><td>진행 방향을 바라봄 (기본 false)</td></tr>
-          <tr><th>keep_upright</th><td>세운 채 좌우로만 회전 (기본 false)</td></tr>
-          <tr><th>use_model_front</th><td>모델의 앞이 +Z일 때 켬 (기본 false)</td></tr>
+          <tr><th>follow_rotation</th><td data-en="Face the direction of travel (default false)">진행 방향을 바라봄 (기본 false)</td></tr>
+          <tr><th>keep_upright</th><td data-en="Stay upright, turn only left and right (default false)">세운 채 좌우로만 회전 (기본 false)</td></tr>
+          <tr><th>use_model_front</th><td data-en="Turn on if the model faces +Z (default false)">모델의 앞이 +Z일 때 켬 (기본 false)</td></tr>
         </table></div>
 <pre>path.target = $Player3D
 path.follow_rotation = true
@@ -375,28 +386,28 @@ path.keep_upright = true</pre>
       </div>
     </article>
     <article class="feature" id="tilt3d">
-      <div class="media"><video src="../media/cat_path_follower/11_tilt_3d.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="둥근 트랙이 안쪽으로 기울면서 화살도 함께 기우는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/11_tilt_3d.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="둥근 트랙이 안쪽으로 기울면서 화살도 함께 기우는 시연" data-en-label="A round track banks inward and the arrow tilts with it"></video></div>
       <div>
-        <h3>기울기 <code>set_point_tilt</code></h3>
-        <p class="desc">정점마다 경로를 옆으로 눕혀 경사진 커브를 만듭니다. 띠와 물체가 함께 기웁니다.</p>
+        <h3 data-en="Tilt">기울기 <code>set_point_tilt</code></h3>
+        <p class="desc" data-en="Lean the path sideways at each point to make banked curves. The band and the objects tilt together.">정점마다 경로를 옆으로 눕혀 경사진 커브를 만듭니다. 띠와 물체가 함께 기웁니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>set_point_tilt(i, deg)</th><td>정점의 기울기, 도</td></tr>
-          <tr><th>get_up_at(t)</th><td>그 지점의 위쪽 방향 (전역)</td></tr>
+          <tr><th>set_point_tilt(i, deg)</th><td data-en="Tilt of a point, in degrees">정점의 기울기, 도</td></tr>
+          <tr><th>get_up_at(t)</th><td data-en="Up direction at that position (global)">그 지점의 위쪽 방향 (전역)</td></tr>
         </table></div>
 <pre>for i in path.point_count:
     path.set_point_tilt(i, -35.0)</pre>
       </div>
     </article>
     <article class="feature" id="conveyor3d">
-      <div class="media"><video src="../media/cat_path_follower/12_conveyor_3d.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="오르막이 있는 3D 벨트 위에서 상자들이 벨트와 함께 움직이는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/12_conveyor_3d.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="오르막이 있는 3D 벨트 위에서 상자들이 벨트와 함께 움직이는 시연" data-en-label="Boxes ride a 3D belt with a slope"></video></div>
       <div>
-        <h3>3D 벨트 <code>CatPathRibbon3D</code></h3>
-        <p class="desc">조명과 그림자를 받는 메시 띠입니다. 물건이 벨트와 같은 속도로 움직입니다.</p>
+        <h3 data-en="3D belt">3D 벨트 <code>CatPathRibbon3D</code></h3>
+        <p class="desc" data-en="A mesh band that receives light and shadow. Items move at the same speed as the belt.">조명과 그림자를 받는 메시 띠입니다. 물건이 벨트와 같은 속도로 움직입니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>texture</th><td>이어 붙일 그림</td></tr>
-          <tr><th>width</th><td>폭, m (기본 1)</td></tr>
-          <tr><th>base_material</th><td>거칠기·발광·색을 정하는 바탕 머티리얼</td></tr>
-          <tr><th>sample_interval</th><td>곡선을 나누는 간격, m (기본 0.25)</td></tr>
+          <tr><th>texture</th><td data-en="Image to repeat">이어 붙일 그림</td></tr>
+          <tr><th>width</th><td data-en="Width, m (default 1)">폭, m (기본 1)</td></tr>
+          <tr><th>base_material</th><td data-en="Base material for roughness, emission and color">거칠기·발광·색을 정하는 바탕 머티리얼</td></tr>
+          <tr><th>sample_interval</th><td data-en="Distance between curve samples, m (default 0.25)">곡선을 나누는 간격, m (기본 0.25)</td></tr>
         </table></div>
 <pre>var belt := CatPathRibbon3D.new()
 belt.texture = preload("res://belt.png")
@@ -405,15 +416,19 @@ path.add_agent(box)</pre>
       </div>
     </article>
     <article class="feature" id="morphing3d">
-      <div class="media"><video src="../media/cat_path_follower/13_morphing_3d.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="원 경로가 오르내리는 물결과 별 모양으로 변하는 시연"></video></div>
+      <div class="media"><video src="../media/cat_path_follower/13_morphing_3d.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="원 경로가 오르내리는 물결과 별 모양으로 변하는 시연" data-en-label="A circle path morphs into hilly waves and a star"></video></div>
       <div>
-        <h3>3D 모핑 <code>switch_to_snapshot</code></h3>
-        <p class="desc">높이와 기울기까지 함께 변합니다. 모양은 바닥(XZ 평면)에 만들어지고, 축을 정해 세울 수 있습니다.</p>
+        <h3 data-en="3D morphing">3D 모핑 <code>switch_to_snapshot</code></h3>
+        <p class="desc" data-en="Height and tilt morph too. Shapes are made on the ground (XZ plane), and you can stand them up by choosing an axis.">높이와 기울기까지 함께 변합니다. 모양은 바닥(XZ 평면)에 만들어지고, 축을 정해 세울 수 있습니다.</p>
         <div class="table-scroll"><table class="props">
-          <tr><th>set_circle / set_star</th><td>바닥에 생성, 위에서 볼 때 시계 방향</td></tr>
-          <tr><th>rotate_path(deg, [], axis)</th><td>양수 = 위에서 볼 때 반시계 방향</td></tr>
+          <tr><th>set_circle / set_star</th><td data-en="Made on the ground, clockwise seen from above">바닥에 생성, 위에서 볼 때 시계 방향</td></tr>
+          <tr><th>rotate_path(deg, [], axis)</th><td data-en="Positive = counterclockwise seen from above">양수 = 위에서 볼 때 반시계 방향</td></tr>
         </table></div>
-<pre>path.set_circle(4.0, 10)
+<pre data-en="path.set_circle(4.0, 10)
+path.save_as_snapshot(&quot;circle&quot;)
+path.rotate_path(90.0, [], Vector3.RIGHT)
+path.save_as_snapshot(&quot;upright circle&quot;)
+path.switch_to_snapshot(0)">path.set_circle(4.0, 10)
 path.save_as_snapshot("원")
 path.rotate_path(90.0, [], Vector3.RIGHT)
 path.save_as_snapshot("세운 원")
@@ -424,20 +439,20 @@ path.switch_to_snapshot(0)</pre>
 
   <section id="install" aria-labelledby="install-h">
     <div class="group-head">
-      <h2 id="install-h">설치</h2>
-      <p><code>addons/cat_path_follower</code> 폴더 하나만 있으면 됩니다. 노드는 class_name으로 등록되어 플러그인을 켜지 않아도 노드 추가 목록에 나타납니다. 인스펙터의 경로 도구 버튼은 플러그인을 켜면 나옵니다.</p>
+      <h2 id="install-h" data-en="Install">설치</h2>
+      <p data-en="All you need is the &lt;code&gt;addons/cat_path_follower&lt;/code&gt; folder. The nodes are registered with class_name, so they appear in the Add Node list even with the plugin off. Enable the plugin to get the path tool buttons in the inspector."><code>addons/cat_path_follower</code> 폴더 하나만 있으면 됩니다. 노드는 class_name으로 등록되어 플러그인을 켜지 않아도 노드 추가 목록에 나타납니다. 인스펙터의 경로 도구 버튼은 플러그인을 켜면 나옵니다.</p>
     </div>
     <div class="split">
       <div class="box">
-        <h3>폴더 복사</h3>
-        <p>GitHub 레포에서 폴더를 받아 프로젝트의 <code>addons/</code>에 넣습니다.</p>
+        <h3 data-en="Copy the folder">폴더 복사</h3>
+        <p data-en="Download the folder from the GitHub repo and put it in your project&#x27;s &lt;code&gt;addons/&lt;/code&gt;.">GitHub 레포에서 폴더를 받아 프로젝트의 <code>addons/</code>에 넣습니다.</p>
 <pre>your_project/
 └─ addons/
    └─ cat_path_follower/</pre>
       </div>
       <div class="box">
-        <h3>GodotEnv로 버전 고정</h3>
-        <p>프로젝트에 <code>addons.json</code>을 만들고 <code>godotenv addons install</code>을 실행합니다.</p>
+        <h3 data-en="Pin the version with GodotEnv">GodotEnv로 버전 고정</h3>
+        <p data-en="Create &lt;code&gt;addons.json&lt;/code&gt; in your project and run &lt;code&gt;godotenv addons install&lt;/code&gt;.">프로젝트에 <code>addons.json</code>을 만들고 <code>godotenv addons install</code>을 실행합니다.</p>
 <pre id="addons-json">{
   "path": "addons",
   "addons": {
@@ -445,12 +460,12 @@ path.switch_to_snapshot(0)</pre>
       "checkout": "cat_path_follower/v1.1.0", "subfolder": "addons/cat_path_follower" }
   }
 }</pre>
-        <button class="copy" id="copy-json" type="button">addons.json 복사</button>
+        <button class="copy" id="copy-json" type="button" data-en="Copy addons.json">addons.json 복사</button>
       </div>
     </div>
     <div class="split">
       <div class="box">
-        <h3>Unity PathFollower에서 옮겨 올 때</h3>
+        <h3 data-en="Moving from Unity PathFollower">Unity PathFollower에서 옮겨 올 때</h3>
         <div class="table-scroll"><table class="map">
           <tr><td>PathFollower</td><td>CatPathFollower2D / 3D</td></tr>
           <tr><td>PathRibbon</td><td>CatPathRibbon2D / 3D</td></tr>
@@ -461,14 +476,14 @@ path.switch_to_snapshot(0)</pre>
         </table></div>
       </div>
       <div class="box">
-        <h3>원본과 다른 점</h3>
+        <h3 data-en="Differences from the original">원본과 다른 점</h3>
         <ul>
-          <li>경로 노드는 고정되고 <code>target</code>이 움직입니다.</li>
-          <li>정점 간격과 상관없이 등속이라 정점 균일화 기능이 없습니다.</li>
-          <li>2D에서는 1유닛을 100px로 옮깁니다. 회전은 시계 방향이 +입니다.</li>
-          <li>리본은 기본으로 진행 방향으로 흐르고 <code>flip_x</code>와 무관합니다.</li>
-          <li>2D 리본에 AtlasTexture를 쓸 수 있습니다.</li>
-          <li>3D 노드는 원본에 없던 것으로 새로 만들었습니다.</li>
+          <li data-en="The path node stays put and the &lt;code&gt;target&lt;/code&gt; moves.">경로 노드는 고정되고 <code>target</code>이 움직입니다.</li>
+          <li data-en="Speed is constant however the points are spaced, so there is no tool for evening them out.">정점 간격과 상관없이 등속이라 정점 균일화 기능이 없습니다.</li>
+          <li data-en="In 2D, 1 unit becomes 100px. Clockwise rotation is positive.">2D에서는 1유닛을 100px로 옮깁니다. 회전은 시계 방향이 +입니다.</li>
+          <li data-en="By default the ribbon flows in the direction of travel, regardless of &lt;code&gt;flip_x&lt;/code&gt;.">리본은 기본으로 진행 방향으로 흐르고 <code>flip_x</code>와 무관합니다.</li>
+          <li data-en="2D ribbons can use AtlasTexture.">2D 리본에 AtlasTexture를 쓸 수 있습니다.</li>
+          <li data-en="The 3D nodes are new and were not in the original.">3D 노드는 원본에 없던 것으로 새로 만들었습니다.</li>
         </ul>
       </div>
     </div>
@@ -476,14 +491,48 @@ path.switch_to_snapshot(0)</pre>
 </main>
 
 <footer>
-  <div class="wrap">CAT Path Follower 1.1.0 · Godot 4.7+ · MIT License · <a href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">github.com/zzamjak-cloud/Godot_Addon</a><br>소개 영상 음악: <a href="https://www.free-stock-music.com/kv-pool.html" target="_blank" rel="noopener">"Pool" by KV</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, 발췌·재편집·음량 조정 · 효과음: Kenney (CC0)</div>
+  <div class="wrap">CAT Path Follower 1.1.0 · Godot 4.7+ · MIT License · <a href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">github.com/zzamjak-cloud/Godot_Addon</a><br><span data-en="Intro video music: ">소개 영상 음악: </span><a href="https://www.free-stock-music.com/kv-pool.html" target="_blank" rel="noopener">"Pool" by KV</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span data-en="excerpted, re-edited, volume adjusted · Sound effects: Kenney (CC0)">발췌·재편집·음량 조정 · 효과음: Kenney (CC0)</span></div>
 </footer>
 
 <script>
 (() => {
+  // 문구는 각 요소에 한국어 본문과 data-en(영어)으로 함께 둔다. 언어는 ?lang= 주소 → 지난 선택 → 한국어 순으로 정한다.
+  const root = document.documentElement;
+  const hero = document.querySelector('.hero-video video');
+  const toggle = document.getElementById('lang-toggle');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const texts = [...document.querySelectorAll('[data-en]')].map((el) => {
+    // h3은 뒤에 붙은 코드 이름을 남기고 앞 글자만 바꾼다.
+    const node = el.tagName === 'H3' && el.children.length ? el.firstChild : null;
+    return { el, node, ko: node ? node.data : el.innerHTML, en: node ? el.dataset.en + ' ' : el.dataset.en };
+  });
+  const labels = [...document.querySelectorAll('[data-en-label]')].map((el) => ({ el, ko: el.getAttribute('aria-label'), en: el.dataset.enLabel }));
+  const film = { ko: [hero.getAttribute('src'), hero.getAttribute('poster')], en: [hero.dataset.enSrc, hero.dataset.enPoster] };
+  const setLang = (lang) => {
+    root.lang = lang;
+    for (const t of texts) { if (t.node) t.node.data = t[lang]; else t.el.innerHTML = t[lang]; }
+    for (const l of labels) l.el.setAttribute('aria-label', l[lang]);
+    if (hero.getAttribute('src') !== film[lang][0]) {
+      hero.poster = film[lang][1]; hero.src = film[lang][0];
+      if (!reduce) hero.play().catch(() => {});
+    }
+    toggle.textContent = lang === 'ko' ? 'English' : '한국어';
+    toggle.lang = lang === 'ko' ? 'en' : 'ko';
+  };
+  let saved = null;
+  try { saved = localStorage.getItem('cat-lang'); } catch (e) { /* 저장소가 막힌 브라우저 */ }
+  if ((new URLSearchParams(location.search).get('lang') || saved) === 'en') setLang('en');
+  toggle.addEventListener('click', () => {
+    const lang = root.lang === 'ko' ? 'en' : 'ko';
+    setLang(lang);
+    try { localStorage.setItem('cat-lang', lang); } catch (e) { /* 저장소가 막힌 브라우저 */ }
+    const url = new URL(location.href);
+    if (lang === 'en') url.searchParams.set('lang', 'en'); else url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  });
+
   // 화면에 보이는 영상만 재생해 휴대폰에서도 가볍게 유지한다.
   const vids = document.querySelectorAll('main video');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if ('IntersectionObserver' in window && !reduce) {
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -496,20 +545,20 @@ path.switch_to_snapshot(0)</pre>
     vids.forEach((v) => { v.controls = true; });
   }
   if (reduce) {
-    const hero = document.querySelector('.hero-video video');
     hero.removeAttribute('autoplay'); hero.pause(); hero.controls = true;
   }
   const btn = document.getElementById('copy-json');
+  const say = (ko, en) => (root.lang === 'en' ? en : ko);
   btn.addEventListener('click', () => {
     const text = document.getElementById('addons-json').textContent;
-    const done = () => { btn.textContent = '복사됨'; setTimeout(() => { btn.textContent = 'addons.json 복사'; }, 1600); };
+    const done = () => { btn.textContent = say('복사됨', 'Copied'); setTimeout(() => { btn.textContent = say('addons.json 복사', 'Copy addons.json'); }, 1600); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, () => selectFallback());
     } else { selectFallback(); }
     function selectFallback() {
       const r = document.createRange(); r.selectNodeContents(document.getElementById('addons-json'));
       const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-      btn.textContent = '선택됨 — Ctrl/⌘+C';
+      btn.textContent = say('선택됨 — Ctrl/⌘+C', 'Selected — Ctrl/⌘+C');
     }
   });
 })();
