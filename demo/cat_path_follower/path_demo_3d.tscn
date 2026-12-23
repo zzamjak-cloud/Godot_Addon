@@ -1,0 +1,53 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://addons/cat_path_follower/cat_path_follower_3d.gd" id="1"]
+[ext_resource type="Script" path="res://addons/cat_path_follower/cat_path_ribbon_3d.gd" id="2"]
+[ext_resource type="Texture2D" path="res://demo/cat_path_follower/textures/belt.png" id="3"]
+
+[sub_resource type="Curve3D" id="Curve3D_belt"]
+closed = true
+_data = {
+"points": PackedVector3Array(-1.6, 0, 0, 1.6, 0, 0, -3, 0, -2.5, -1.6, 0, 0, 1.6, 0, 0, 3, 1.5, -2.5, 1.6, 0, 0, -1.6, 0, 0, 3, 1.5, 2.5, 1.6, 0, 0, -1.6, 0, 0, -3, 0, 2.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
+size = Vector2(30, 30)
+
+[sub_resource type="StandardMaterial3D" id="Material_floor"]
+albedo_color = Color(0.3, 0.34, 0.45, 1)
+
+[node name="PathDemo3D" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.777, 0.629, 0, -0.629, 0.777, 0, 8, 10)
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819, -0.47, 0.329, 0, 0.574, 0.819, -0.574, -0.671, 0.47, 0, 6, 0)
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.5, 0)
+mesh = SubResource("PlaneMesh_1")
+surface_material_override/0 = SubResource("Material_floor")
+
+[node name="BeltPath" type="Path3D" parent="." node_paths=PackedStringArray("target")]
+curve = SubResource("Curve3D_belt")
+script = ExtResource("1")
+target = NodePath("../Box")
+follow_rotation = true
+
+[node name="Ribbon" type="MeshInstance3D" parent="BeltPath"]
+script = ExtResource("2")
+texture = ExtResource("3")
+
+[node name="Box" type="Node3D" parent="."]
+position = Vector3(-3, 0, -2.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Box"]
+position = Vector3(0, 0.35, 0)
+mesh = SubResource("BoxMesh_1")

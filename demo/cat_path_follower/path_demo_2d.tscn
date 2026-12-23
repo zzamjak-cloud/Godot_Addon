@@ -1,0 +1,55 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://addons/cat_path_follower/cat_path_follower_2d.gd" id="1"]
+[ext_resource type="Script" path="res://addons/cat_path_follower/cat_path_ribbon_2d.gd" id="2"]
+[ext_resource type="Texture2D" path="res://demo/cat_path_follower/textures/belt.png" id="3"]
+[ext_resource type="Texture2D" path="res://demo/cat_path_follower/textures/part_chainsaw_body.png" id="4"]
+[ext_resource type="Material" path="res://addons/cat_path_follower/shaders/cat_path_ribbon_2d.tres" id="5"]
+
+[sub_resource type="Curve2D" id="Curve2D_wave"]
+_data = {
+"points": PackedVector2Array(0, 0, 80, -90, 0, 0, -90, 0, 90, 0, 250, 120, -90, 0, 90, 0, 520, -60, -80, -90, 0, 0, 780, 80)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve2D_belt"]
+_data = {
+"points": PackedVector2Array(-110, 0, 0, 0, -250, -90, 0, 0, 110, 0, 250, -90, 110, 0, 0, 0, 250, 90, 0, 0, -110, 0, -250, 90)
+}
+point_count = 4
+
+[node name="PathDemo" type="Node2D"]
+
+[node name="WavePath" type="Path2D" parent="." node_paths=PackedStringArray("target")]
+position = Vector2(190, 130)
+curve = SubResource("Curve2D_wave")
+script = ExtResource("1")
+target = NodePath("../Mover")
+duration = 3.0
+follow_rotation = true
+loop_type = 2
+
+[node name="Mover" type="Sprite2D" parent="."]
+position = Vector2(190, 130)
+texture = ExtResource("4")
+
+[node name="BeltPath" type="Path2D" parent="." node_paths=PackedStringArray("target")]
+position = Vector2(576, 440)
+curve = SubResource("Curve2D_belt")
+script = ExtResource("1")
+is_loop = true
+target = NodePath("../Box")
+duration = 6.0
+
+[node name="Ribbon" type="Node2D" parent="BeltPath"]
+texture_repeat = 2
+material = ExtResource("5")
+script = ExtResource("2")
+texture = ExtResource("3")
+
+[node name="Box" type="ColorRect" parent="."]
+offset_left = 300.0
+offset_top = 330.0
+offset_right = 344.0
+offset_bottom = 374.0
+color = Color(0.95, 0.6, 0.35, 1)

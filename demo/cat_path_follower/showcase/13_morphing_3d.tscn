@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://demo/cat_path_follower/showcase/13_morphing_3d.gd" id="1"]
+
+[node name="Showcase13" type="Node3D"]
+script = ExtResource("1")
