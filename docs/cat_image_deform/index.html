@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Godot 4.7+ 퍼펫 핀 이미지 변형 애드온 — 그림 한 장에 핀을 꽂아 메시로 변형하고 AnimationPlayer로 움직인다. 기능별 시연 영상과 사용법.">
+<meta property="og:title" content="CAT Image Deform — 그림 한 장으로 애니메이션">
+<meta property="og:description" content="핀을 꽂고 움직이면 그림이 따라 변형됩니다. Unity ImageDeform을 Godot으로 옮긴 MIT 애드온.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zzamjak-cloud.github.io/Godot_Addon/cat_image_deform/og.png">
+<meta property="og:url" content="https://zzamjak-cloud.github.io/Godot_Addon/cat_image_deform/">
+<meta name="twitter:card" content="summary_large_image">
+<style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>CAT Image Deform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 레이아웃: 게임 화면 같은 짙은 남색 무대 위에, 기능마다 "영상 + 설명 카드"를 좌우로 놓고 폰에서는 세로로 쌓는다. 단일 다크 룩(영상 배경과 맞춤). */
+:root {
+  --stage: #161a26;
+  --panel: #1f2434;
+  --panel-2: #262c3f;
+  --line: #333a52;
+  --ink: #eef0f7;
+  --ink-soft: #a9b0c6;
+  --amber: #ffb13b;
+  --amber-ink: #1a1306;
+  --sky: #8fd3ff;
+  --f-display: "Black Han Sans", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 14px;
+  color-scheme: dark;
+}
+html { background: var(--stage); }
+body { background: var(--stage); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--stage); }
+a { color: var(--sky); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.lang-bar { display: flex; justify-content: flex-end; padding-top: 14px; }
+.lang { font: 700 14px var(--f-body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; min-height: 40px; padding: 6px 16px; cursor: pointer; }
+.lang:hover { background: var(--panel-2); }
+
+/* 히어로 */
+.hero { padding-block: 56px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: center; }
+.eyebrow { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); margin: 0 0 14px; }
+.hero h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: 1.02; margin: 0 0 18px; letter-spacing: -.01em; text-wrap: balance;
+  text-shadow: 0 0 0 transparent, 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 0 28px rgba(255,177,59,.35); }
+.hero h1 .hl { color: var(--amber); }
+.hero p.lead { color: var(--ink-soft); font-size: 17px; max-width: 34em; margin: 0 0 22px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+.meta li { font-family: var(--f-mono); font-size: 12.5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-soft); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; }
+.btn.primary { background: var(--amber); color: var(--amber-ink); }
+.btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+.hero-video { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #000; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-width: 100%; background: #10131c; }
+
+/* 목차 */
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--stage) 92%, transparent); backdrop-filter: blur(8px); border-block: 1px solid var(--line); }
+.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+.toc a { flex: none; font-size: 14px; color: var(--ink-soft); text-decoration: none; padding: 5px 12px; border-radius: 999px; }
+.toc a:hover { color: var(--ink); background: var(--panel); }
+.toc a.group { color: var(--amber); font-weight: 700; }
+
+/* 그룹 + 기능 */
+main { padding-block: 8px 40px; }
+.group-head { padding-block: 56px 8px; display: grid; gap: 6px; }
+.group-head h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 4.4vw, 42px); margin: 0; line-height: 1.15; }
+.group-head p { color: var(--ink-soft); margin: 0; max-width: 46em; }
+.feature { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-block: 28px; border-top: 1px solid var(--line); scroll-margin-top: 64px; }
+.feature:first-of-type { border-top: 0; }
+.feature .media { border-radius: var(--r); overflow: hidden; border: 1px solid var(--line); background: #000; }
+.feature h3 { font-size: 22px; margin: 0 0 4px; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.feature h3 code { font-family: var(--f-mono); font-size: 13px; font-weight: 600; color: var(--sky); background: var(--panel); padding: 2px 8px; border-radius: 6px; }
+.feature .desc { color: var(--ink-soft); margin: 0 0 14px; }
+.props { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 14px; }
+.props th, .props td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.props th { font-family: var(--f-mono); font-weight: 600; color: var(--ink); white-space: nowrap; font-size: 13px; }
+.props td { color: var(--ink-soft); }
+.table-scroll { overflow-x: auto; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-family: var(--f-mono); font-size: 13px; line-height: 1.6; color: var(--ink); }
+pre .k { color: #ff9e7a; } pre .s { color: #b8e986; } pre .c { color: #7c849c; } pre .f { color: var(--sky); }
+.note { font-size: 13.5px; color: var(--ink-soft); margin: 10px 0 0; padding-left: 12px; border-left: 2px solid var(--line); }
+
+/* 설치 · 차이 */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding-block: 24px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; min-width: 0; }
+.box h3 { margin: 0 0 10px; font-size: 19px; }
+.box ul { margin: 0; padding-left: 1.1em; color: var(--ink-soft); }
+.box li + li { margin-top: 6px; }
+.box p { color: var(--ink-soft); margin: 0 0 12px; }
+.copy { margin-top: 10px; font: 600 13px var(--f-body); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.map { width: 100%; border-collapse: collapse; font-size: 14px; }
+.map td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.map td:first-child { font-family: var(--f-mono); color: var(--ink-soft); font-size: 13px; }
+.map td:last-child { font-family: var(--f-mono); color: var(--sky); font-size: 13px; }
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--ink-soft); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero, .feature, .split { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-block: 32px 28px; gap: 24px; }
+  .feature { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+<div class="wrap lang-bar"><button class="lang" id="lang-toggle" type="button" lang="en">English</button></div>
+
+<header class="wrap hero">
+  <div>
+    <p class="eyebrow">Godot 4.7+ Addon · GDScript · MIT</p>
+    <h1>CAT <span class="hl">Image Deform</span></h1>
+    <p class="lead" data-en="Put pins on a single picture and move them, and the picture bends smoothly with them. Make breathing, tail wags and wing flaps without cutting the art into parts or drawing sprite sheets. Ported to Godot from ImageDeform for Unity.">그림 한 장에 핀을 꽂고 움직이면 그림이 부드럽게 따라 변형됩니다. 파츠를 나누거나 스프라이트 시트를 그리지 않고도 숨쉬기, 꼬리 흔들기, 날갯짓을 만들 수 있습니다. Unity용 ImageDeform을 Godot으로 옮겼습니다.</p>
+    <ul class="meta">
+      <li>Sprite2D · TextureRect</li>
+      <li data-en="Edit pins in the viewport">뷰포트 핀 편집</li>
+      <li data-en="Motion presets · springs">모션 프리셋 · 스프링</li>
+      <li>AnimationPlayer · Tween</li>
+      <li data-en="No other addons needed">다른 애드온 의존 없음</li>
+    </ul>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener" data-en="Get it on GitHub">GitHub에서 받기</a>
+      <a class="btn ghost" href="#install" data-en="How to install">설치 방법</a>
+    </div>
+  </div>
+  <div class="hero-video">
+    <video src="../media/cat_image_deform/intro.mp4" poster="../media/cat_image_deform/intro_poster.jpg" data-en-src="../media/cat_image_deform/intro_en.mp4" data-en-poster="../media/cat_image_deform/intro_en_poster.jpg" autoplay muted loop controls playsinline preload="auto" aria-label="고양이 그림 한 장에 핀을 꽂자 살아 움직이고, 메시와 모션 프리셋, 스프링을 거쳐 캐릭터 백 마리가 함께 움직이는 CAT Image Deform 소개 영상" data-en-label="CAT Image Deform intro: pins bring a single cat picture to life, followed by the mesh, motion presets and springs, and a hundred characters moving together"></video>
+  </div>
+</header>
+
+<nav class="toc" aria-label="기능 목차" data-en-label="Features">
+  <div class="wrap">
+    <a class="group" href="#deform" data-en="Pin deform">핀 변형</a>
+    <a href="#pins" data-en="Pins">핀</a><a href="#radius" data-en="Radius">반경과 감쇠</a><a href="#subdivision" data-en="Subdivision">분할</a><a href="#rigid" data-en="Deform mode">변형 방식</a><a href="#alpha" data-en="Fitted mesh">그림에 맞춘 메시</a><a href="#simplify" data-en="Fewer vertices">정점 줄이기</a>
+    <a class="group" href="#motion" data-en="Motion">움직이기</a>
+    <a href="#presets" data-en="Presets">프리셋</a><a href="#spring" data-en="Springs">스프링</a><a href="#rotate" data-en="Rotate · scale">회전·크기</a>
+    <a class="group" href="#use" data-en="In use">활용</a>
+    <a href="#ui">UI</a><a href="#runtime" data-en="At runtime">실행 중</a>
+    <a class="group" href="#editor" data-en="Editing">편집</a>
+    <a class="group" href="#install" data-en="Install">설치</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="deform" aria-labelledby="deform-h">
+    <div class="group-head">
+      <h2 id="deform-h" data-en="Pin deform">핀 변형</h2>
+      <p data-en="Add &lt;code&gt;CatDeformPin&lt;/code&gt; as a child of &lt;code&gt;CatSpriteDeformMesh&lt;/code&gt; or &lt;code&gt;CatImageDeformMesh&lt;/code&gt; and move its &lt;code&gt;position&lt;/code&gt;."><code>CatDeformPin</code>을 <code>CatSpriteDeformMesh</code>나 <code>CatImageDeformMesh</code>의 자식으로 두고 <code>position</code>을 움직입니다.</p>
+    </div>
+
+    <article class="feature" id="pins">
+      <div class="media"><video src="../media/cat_image_deform/02_pins.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="용 그림의 결과와 메시, 핀을 나란히 보여 주는 시연" data-en-label="A dragon shown as the result and as mesh with pins"></video></div>
+      <div>
+        <h3 data-en="Pins">핀 <code>CatDeformPin</code></h3>
+        <p class="desc" data-en="Pin the parts that move and the parts that should stay put. Pins are ordinary nodes, so you can key them in AnimationPlayer.">움직일 곳과 붙잡아 둘 곳에 핀을 꽂습니다. 핀은 평범한 노드라서 AnimationPlayer에서 바로 키를 찍을 수 있습니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>position</th><td data-en="Current position. Animate this">현재 위치. 이 값을 애니메이션한다</td></tr>
+          <tr><th>rest_position</th><td data-en="Position with no deformation">변형이 없는 기본 자세</td></tr>
+          <tr><th>rebind_pins()</th><td data-en="Make the current positions the new rest pose">현재 위치를 새 기본 자세로</td></tr>
+        </table></div>
+<pre data-en="var dragon := CatSpriteDeformMesh.new()
+dragon.texture = preload(&quot;res://dragon.png&quot;)
+dragon.add_pin(Vector2(0, 185), 140.0)   # keeps the feet in place
+var wing := dragon.add_pin(Vector2(-247, -125), 200.0)
+wing.position.y += 60.0">var dragon := CatSpriteDeformMesh.new()
+dragon.texture = preload("res://dragon.png")
+dragon.add_pin(Vector2(0, 185), 140.0)   # 발 고정
+var wing := dragon.add_pin(Vector2(-247, -125), 200.0)
+wing.position.y += 60.0</pre>
+      </div>
+    </article>
+    <article class="feature" id="radius">
+      <div class="media"><video src="../media/cat_image_deform/03_radius_falloff.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="반경과 감쇠 지수를 바꾸며 유령을 흔드는 시연" data-en-label="A ghost swaying while the radius and falloff change"></video></div>
+      <div>
+        <h3 data-en="Radius and falloff">반경과 감쇠 <code>radius · falloff_power</code></h3>
+        <p class="desc" data-en="Radius is set per pin, falloff per node. The effect fades toward the edge of the radius.">반경은 핀마다, 감쇠 지수는 노드마다 정합니다. 반경 가장자리로 갈수록 변형이 줄어듭니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>radius</th><td data-en="Reach of the pin in px (default: a third of the shorter side)">핀의 영향 반경, px (기본: 짧은 변의 1/3)</td></tr>
+          <tr><th>falloff_power</th><td data-en="0.5–4. Higher stays closer to the pin (default 2)">0.5~4. 클수록 핀 가까이만 (기본 2)</td></tr>
+        </table></div>
+<pre>pin.radius = 170.0
+ghost.falloff_power = 1.2</pre>
+      </div>
+    </article>
+    <article class="feature" id="subdivision">
+      <div class="media"><video src="../media/cat_image_deform/04_subdivision.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="같은 잉어 그림을 세 가지 분할 수로 움직이는 시연" data-en-label="The same koi with three subdivision settings"></video></div>
+      <div>
+        <h3 data-en="Mesh subdivision">메시 분할 <code>subdivision_x / y</code></h3>
+        <p class="desc" data-en="More cells bend more smoothly and cost more. For art that bends one way only, use something like 8×2.">많이 나눌수록 부드럽고 계산이 늘어납니다. 한 방향으로만 휘는 그림은 8×2처럼 나눕니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>subdivision_x</th><td data-en="Columns, 2–32 (default 8)">가로 분할 2~32 (기본 8)</td></tr>
+          <tr><th>subdivision_y</th><td data-en="Rows, 2–32 (default 8)">세로 분할 2~32 (기본 8)</td></tr>
+        </table></div>
+<pre>koi.subdivision_x = 8
+koi.subdivision_y = 4</pre>
+        <p class="note" data-en="On mobile, use 8×8 or less and 3–8 pins.">모바일은 8×8 이하, 핀 3~8개를 권장합니다.</p>
+      </div>
+    </article>
+    <article class="feature" id="rigid">
+      <div class="media"><video src="../media/cat_image_deform/10_rigid.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="같은 핀을 움직였을 때 SMOOTH와 RIGID의 차이를 보여 주는 고양이 시연" data-en-label="Two cats with the same pin movement, one SMOOTH and one RIGID"></video></div>
+      <div>
+        <h3 data-en="Deform mode">변형 방식 <code>deform_mode</code></h3>
+        <p class="desc" data-en="SMOOTH pulls only the area around the pin. RIGID keeps the shape as much as possible while the whole picture follows the pins. Use RIGID for big poses.">SMOOTH는 핀 둘레만 부드럽게 끌어당기고, RIGID는 모양을 최대한 지키며 그림 전체가 핀을 따라갑니다. 크게 움직이는 자세에는 RIGID가 맞습니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>SMOOTH</th><td data-en="Default. Light and springy">기본. 가볍고 출렁이는 느낌</td></tr>
+          <tr><th>RIGID</th><td data-en="Keeps the shape. About 5–9× the calculation">모양 유지. 계산이 약 5~9배</td></tr>
+        </table></div>
+<pre>cat.deform_mode = CatPinDeformCore.Mode.RIGID</pre>
+        <p class="note" data-en="RIGID needs at least two pins to make a difference. It ignores radius for movement.">RIGID는 핀이 2개 이상일 때 의미가 있습니다. 이동에는 radius를 쓰지 않습니다.</p>
+      </div>
+    </article>
+    <article class="feature" id="alpha">
+      <div class="media"><video src="../media/cat_image_deform/11_alpha_fit.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="꼬리를 당길 때 격자 전체가 휘는 고양이와, 그림에 맞춘 메시로 얼굴이 그대로인 고양이를 비교하는 시연" data-en-label="Pulling the tail bends the whole grid on one cat, while the fitted mesh keeps the face still on the other"></video></div>
+      <div>
+        <h3 data-en="Mesh fitted to the picture">그림에 맞춘 메시 <code>fit_to_alpha</code></h3>
+        <p class="desc" data-en="Fits the grid to the opaque area and drops empty cells. Distance is measured along the picture, so pulling the tail affects a separate face much less.">격자를 불투명한 부분에 맞추고 빈 칸을 버립니다. 거리도 그림을 따라 재므로 꼬리를 당겨도 떨어져 있는 얼굴은 덜 끌려갑니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>fit_to_alpha</th><td data-en="Default true">기본 true</td></tr>
+        </table></div>
+<pre>cat.fit_to_alpha = true
+cat.subdivision_x = 22</pre>
+        <p class="note" data-en="Parts separate only when at least one empty cell lies between them. If the gap is narrow, use more subdivisions or a smaller radius.">부위 사이에 빈 칸이 하나 이상 있어야 나뉩니다. 간격이 좁으면 분할을 늘리거나 핀 반경을 줄입니다.</p>
+      </div>
+    </article>
+    <article class="feature" id="simplify">
+      <div class="media"><video src="../media/cat_image_deform/12_simplify.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="촘촘한 격자의 고양이와 정점을 줄인 고양이가 똑같이 움직이는 비교 시연" data-en-label="A cat with a dense grid and a cat with a reduced mesh moving the same way"></video></div>
+      <div>
+        <h3 data-en="Fewer vertices &lt;code&gt;simplify_mesh&lt;/code&gt;">정점 줄이기 <code>simplify_mesh</code></h3>
+        <p class="desc" data-en="Removes vertices that barely affect the motion, so the mesh stays dense only where it bends. Turn it on for dense grids or RIGID.">움직임에 거의 영향이 없는 정점을 지워, 휘는 곳만 촘촘하게 남깁니다. 분할이 많거나 RIGID일 때 켭니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>simplify_mesh</th><td data-en="Default false">기본 false</td></tr>
+          <tr><th>32×32 SMOOTH</th><td data-en="838 → 150 vertices, 44 → 9 µs">정점 838 → 150, 계산 44 → 9µs</td></tr>
+          <tr><th>16×16 RIGID</th><td data-en="246 → 92 vertices, 122 → 46 µs">정점 246 → 92, 계산 122 → 46µs</td></tr>
+        </table></div>
+<pre>cat.subdivision_x = 24
+cat.subdivision_y = 24
+cat.simplify_mesh = true</pre>
+        <p class="note" data-en="Measured with the cat on an Apple M1 Pro. The default 8×8 gains almost nothing. Each change to the pins adds 10–140 ms of preparation, so leave it off if you add pins at runtime.">고양이 그림, Apple M1 Pro에서 측정. 기본 8×8에서는 이득이 거의 없습니다. 핀 구성이 바뀔 때마다 준비 시간이 10~140ms 더 들므로 실행 중에 핀을 꽂는다면 꺼 둡니다.</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="motion" aria-labelledby="motion-h">
+    <div class="group-head">
+      <h2 id="motion-h" data-en="Motion">움직이기</h2>
+      <p data-en="Pick a motion for each pin and it moves right away. You can still key &lt;code&gt;position&lt;/code&gt; in AnimationPlayer or a Tween, and motion and springs are added on top.">핀마다 모션을 고르면 바로 움직입니다. AnimationPlayer나 Tween으로 <code>position</code>에 키를 찍어도 되고, 모션과 스프링은 그 위에 더해집니다.</p>
+    </div>
+
+    <article class="feature" id="presets">
+      <div class="media"><video src="../media/cat_image_deform/07_motion_presets.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="고양이, 해파리, 용이 모션 프리셋만으로 움직이는 시연" data-en-label="A cat, a jellyfish and a dragon moving with motion presets only"></video></div>
+      <div>
+        <h3 data-en="Motion presets">모션 프리셋 <code>motion_preset</code></h3>
+        <p class="desc" data-en="Choose a preset for each pin in the inspector. Nine are included: breathe, nod, sway, tail, hair, wing, float, jelly and flag. Movement scales with the pin radius, so presets work on pictures of any size.">인스펙터에서 핀마다 프리셋을 고릅니다. breathe, nod, sway, tail, hair, wing, float, jelly, flag 9개가 들어 있습니다. 이동량이 반경에 비례하므로 크기가 다른 그림에도 그대로 씁니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>motion_preset</th><td data-en="The repeating motion. Empty = still">반복 움직임. 비우면 멈춤</td></tr>
+          <tr><th>motion_strength</th><td data-en="Strength (default 1)">세기 (기본 1)</td></tr>
+          <tr><th>motion_delay</th><td data-en="How late it starts, one cycle = 1">늦게 시작하는 정도, 한 주기 = 1</td></tr>
+          <tr><th>motion_mirror</th><td data-en="Flip left and right, for paired wings">좌우 뒤집기. 양쪽 날개에</td></tr>
+        </table></div>
+<pre>pin.motion_preset = preload("res://addons/cat_image_deform/presets/tail.tres")
+pin.motion_delay = 0.2</pre>
+        <p class="note" data-en="In the editor, turn on &lt;b&gt;모션 미리보기&lt;/b&gt; (motion preview) in the inspector. Nodes that are off screen or hidden pause by themselves.">에디터에서는 인스펙터의 <b>모션 미리보기</b>로 재생해 봅니다. 화면 밖이거나 숨긴 노드는 저절로 쉽니다.</p>
+      </div>
+    </article>
+    <article class="feature" id="spring">
+      <div class="media"><video src="../media/cat_image_deform/08_spring.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="마녀 그림이 좌우로 움직일 때 스프링이 있는 쪽만 모자와 머리카락이 출렁이는 시연" data-en-label="Two witches move side to side; only the one with springs has a hat and hair that swing"></video></div>
+      <div>
+        <h3 data-en="Spring pins">스프링 핀 <code>spring_enabled</code></h3>
+        <p class="desc" data-en="When the node moves, the pin lags behind and swings. Turn it on for tails, hair and capes.">노드를 움직이면 핀이 늦게 따라오며 출렁입니다. 꼬리, 머리카락, 망토에 켭니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>spring_frequency</th><td data-en="Swings per second (default 2.5)">초당 출렁이는 횟수 (기본 2.5)</td></tr>
+          <tr><th>spring_damping</th><td data-en="How quickly it settles, 0–1 (default 0.3)">가라앉는 정도 0~1 (기본 0.3)</td></tr>
+          <tr><th>reset_springs()</th><td data-en="Clear the swing after a teleport">순간 이동 뒤 출렁임 없애기</td></tr>
+        </table></div>
+<pre>hair.spring_enabled = true
+hair.spring_frequency = 1.8</pre>
+      </div>
+    </article>
+    <article class="feature" id="rotate">
+      <div class="media"><video src="../media/cat_image_deform/09_rotate_scale.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="고양이 머리 핀을 돌리고 유령 핀을 키우는 시연" data-en-label="The pin on a cat head rotates and the pin on a ghost grows"></video></div>
+      <div>
+        <h3 data-en="Pin rotation and scale">핀 회전과 크기 <code>rotation · scale</code></h3>
+        <p class="desc" data-en="Rotate or scale a pin and the picture inside its radius follows. Use it to tilt a head, puff cheeks or squint eyes.">핀을 돌리거나 키우면 반경 안의 그림이 함께 돌고 커집니다. 고개 갸웃, 볼 부풀리기, 눈 찡그리기에 씁니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>rotation</th><td data-en="Rotates the area in the radius">반경 안을 돌린다</td></tr>
+          <tr><th>scale</th><td data-en="Grows or shrinks the area in the radius">반경 안을 키우거나 줄인다</td></tr>
+        </table></div>
+<pre>head.rotation = deg_to_rad(15.0)
+cheek.scale = Vector2(1.3, 1.3)</pre>
+        <p class="note" data-en="For a full blink, swap in a closed-eye picture for a moment. The pins stay, so the motion carries on.">눈을 완전히 감는 깜빡임은 눈 감은 그림으로 잠깐 바꿉니다. 핀은 그대로라 움직임이 끊기지 않습니다.</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="use" aria-labelledby="use-h">
+    <div class="group-head">
+      <h2 id="use-h" data-en="In use">활용</h2>
+      <p data-en="It works the same way for 2D nodes and UI.">2D 노드와 UI에서 쓰는 법이 같습니다.</p>
+    </div>
+
+    <article class="feature" id="ui">
+      <div class="media"><video src="../media/cat_image_deform/05_ui.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="슬라임, 마녀, 유령 UI 이미지가 출렁이고 숨쉬고 기우는 시연" data-en-label="Slime, witch and ghost UI images wobbling, breathing and leaning"></video></div>
+      <div>
+        <h3 data-en="UI images">UI 이미지 <code>CatImageDeformMesh</code></h3>
+        <p class="desc" data-en="Replaces TextureRect. Four corner pins are enough for wobble, breathing and leaning.">TextureRect를 그대로 대신합니다. 네 모서리 핀만으로 출렁임, 숨쉬기, 기울이기를 만듭니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>add_corner_pins()</th><td data-en="Add pins at the four corners">네 모서리에 핀 추가</td></tr>
+          <tr><th>stretch_mode</th><td data-en="All modes except Tile">Tile을 뺀 모두 지원</td></tr>
+          <tr><th>clip_contents</th><td data-en="Clip what goes outside the node">영역 밖으로 나간 부분 자르기</td></tr>
+        </table></div>
+<pre>for pin in image.add_corner_pins():
+    pin.radius = 400.0</pre>
+        <p class="note" data-en="Pins do not follow when the node is resized. Use scale for size effects.">노드 크기를 바꾸면 핀이 따라 움직이지 않습니다. 크기 연출은 scale로 합니다.</p>
+      </div>
+    </article>
+    <article class="feature" id="runtime">
+      <div class="media"><video src="../media/cat_image_deform/06_runtime.mp4#t=0.1" muted loop playsinline preload="metadata" aria-label="고양이의 귀, 볼, 꼬리를 차례로 당겼다 놓는 시연" data-en-label="Pulling and releasing a cat&#x27;s ear, cheek and tail"></video></div>
+      <div>
+        <h3 data-en="Add pins at runtime">실행 중에 핀 꽂기 <code>add_pin()</code></h3>
+        <p class="desc" data-en="Pin the spot that was pressed, pull it, and let it spring back.">누른 자리에 핀을 꽂고 당겼다 놓으면 탄력 있게 돌아옵니다.</p>
+        <div class="table-scroll"><table class="props">
+          <tr><th>add_pin(at, radius)</th><td data-en="Add a pin">핀 추가</td></tr>
+          <tr><th>remove_pin(pin)</th><td data-en="Remove a pin">핀 삭제</td></tr>
+          <tr><th>get_pins()</th><td data-en="List the pins">핀 목록</td></tr>
+        </table></div>
+<pre>var pin := cat.add_pin(cat.get_local_mouse_position(), 120.0)
+var home := pin.position
+var tween := create_tween()
+tween.tween_property(pin, "position", home + Vector2(80, -30), 0.3)
+tween.tween_property(pin, "position", home, 1.0) \
+    .set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)</pre>
+      </div>
+    </article>
+  </section>
+
+  <section id="editor" aria-labelledby="editor-h">
+    <div class="group-head">
+      <h2 id="editor-h" data-en="Editing">편집</h2>
+      <p data-en="With the plugin on, you can work with pins right in the 2D viewport. Everything can be undone.">플러그인을 켜면 2D 뷰포트에서 핀을 바로 다룰 수 있습니다. 모든 조작은 Undo됩니다.</p>
+    </div>
+    <div class="split">
+      <div class="box">
+        <h3 data-en="Pin edit mode">핀 편집 모드</h3>
+        <ul>
+          <li data-en="Click the image: add a pin">이미지 클릭: 핀 추가</li>
+          <li data-en="Drag a pin: place it again (the rest pose moves too)">핀 드래그: 핀을 다시 배치(기본 자세도 함께 이동)</li>
+          <li data-en="Ctrl (Cmd) + click: remove a pin">Ctrl(Cmd)+클릭: 핀 삭제</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3 data-en="Normal mode">일반 모드</h3>
+        <ul>
+          <li data-en="Drag a pin: try a deformation. The pin is selected when you let go, so you can key it right away">핀 드래그: 그림을 변형해 본다. 놓으면 그 핀이 선택되어 바로 키를 찍을 수 있다</li>
+          <li data-en="Inspector: center pin, corner pins, rebind, motion preview, and radius, motion, spring, select and delete for each pin">인스펙터: 중앙 핀, 4코너 핀, 재바인드, 모션 미리보기, 핀별 반경·모션·스프링·선택·삭제</li>
+        </ul>
+      </div>
+    </div>
+    <div class="split">
+      <div class="box">
+        <h3 data-en="Cost">비용</h3>
+        <ul>
+          <li data-en="When a pin moves, only the vertex buffer is updated in place. Weights are calculated once and shared by nodes with the same picture and pins.">핀이 움직이면 정점 버퍼만 제자리에서 고칩니다. 가중치는 한 번만 계산하고, 그림과 핀이 같은 노드끼리 함께 씁니다.</li>
+          <li data-en="100 characters with 6 moving pins each (8×8): about 5 ms per frame, against 1.6 ms when still. Measured on an Apple M1 Pro with the Compatibility renderer.">핀 6개가 모두 움직이는 캐릭터 100개(8×8): 프레임당 약 5ms, 멈춰 있을 때 1.6ms. Apple M1 Pro, Compatibility 렌더러에서 측정.</li>
+          <li data-en="Not measured on mobile. Keep to 8×8 or less and 3–8 pins there.">모바일에서는 측정하지 않았습니다. 8×8 이하, 핀 3~8개를 권장합니다.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3 data-en="Keeping nearby parts still">옆 부위가 찌그러질 때</h3>
+        <ul>
+          <li data-en="Reduce the pin radius so it does not reach the face or body.">핀 반경을 줄여 얼굴이나 몸에 닿지 않게 합니다.</li>
+          <li data-en="Pin the parts that should stay, such as feet.">발처럼 멈춰 있을 곳에도 핀을 꽂습니다.</li>
+          <li data-en="For big moves, use &lt;code&gt;RIGID&lt;/code&gt;.">크게 움직일 때는 <code>RIGID</code>를 씁니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-h">
+    <div class="group-head">
+      <h2 id="install-h" data-en="Install">설치</h2>
+      <p data-en="You only need the &lt;code&gt;addons/cat_image_deform&lt;/code&gt; folder. The nodes work without enabling the plugin. Enable it for the pin editing tools."><code>addons/cat_image_deform</code> 폴더 하나만 있으면 됩니다. 노드는 플러그인을 켜지 않아도 동작하고, 핀 편집 도구를 쓸 때만 플러그인을 켭니다.</p>
+    </div>
+    <div class="split">
+      <div class="box">
+        <h3 data-en="Copy the folder">폴더 복사</h3>
+        <p data-en="Download the folder from the GitHub repository and put it in your project&#x27;s &lt;code&gt;addons/&lt;/code&gt;.">GitHub 레포에서 폴더를 받아 프로젝트의 <code>addons/</code>에 넣습니다.</p>
+<pre>your_project/
+└─ addons/
+   └─ cat_image_deform/</pre>
+      </div>
+      <div class="box">
+        <h3 data-en="Pin a version with GodotEnv">GodotEnv로 버전 고정</h3>
+        <p data-en="Create &lt;code&gt;addons.json&lt;/code&gt; in your project and run &lt;code&gt;godotenv addons install&lt;/code&gt;.">프로젝트에 <code>addons.json</code>을 만들고 <code>godotenv addons install</code>을 실행합니다.</p>
+<pre id="addons-json">{
+  "path": "addons",
+  "addons": {
+    "cat_image_deform": { "url": "https://github.com/zzamjak-cloud/Godot_Addon.git",
+      "checkout": "cat_image_deform/v1.0.0", "subfolder": "addons/cat_image_deform" }
+  }
+}</pre>
+        <button class="copy" id="copy-json" type="button" data-en="Copy addons.json">addons.json 복사</button>
+      </div>
+    </div>
+    <div class="split">
+      <div class="box">
+        <h3 data-en="Coming from ImageDeform for Unity">Unity ImageDeform에서 옮겨 올 때</h3>
+        <div class="table-scroll"><table class="map">
+          <tr><td>ImageDeformMesh</td><td>CatImageDeformMesh</td></tr>
+          <tr><td>SpriteDeformMesh</td><td>CatSpriteDeformMesh</td></tr>
+          <tr><td>DeformPin + Pin_N</td><td>CatDeformPin</td></tr>
+          <tr><td>Anchored Position</td><td>position</td></tr>
+          <tr><td>RebindPins()</td><td>rebind_pins()</td></tr>
+          <tr><td>Pins</td><td>get_pins()</td></tr>
+        </table></div>
+      </div>
+      <div class="box">
+        <h3 data-en="Differences from the original">원본과 다른 점</h3>
+        <ul>
+          <li data-en="Y points down. Flip the sign of y values from Unity.">y가 아래로 증가합니다. Unity 값의 y 부호를 바꿔 옮깁니다.</li>
+          <li data-en="Pins can be added and removed at runtime.">실행 중에 핀을 추가하고 뺄 수 있습니다.</li>
+          <li data-en="Supports Sprite2D frames, regions and flipping, and TextureRect stretch_mode.">Sprite2D의 프레임·영역·반전과 TextureRect의 stretch_mode를 지원합니다.</li>
+          <li data-en="Pins can have any name.">핀 이름을 자유롭게 바꿀 수 있습니다.</li>
+          <li data-en="Pin rotation and scale, motion presets, springs, RIGID mode, the fitted mesh and vertex reduction are additions in this addon.">핀 회전·크기, 모션 프리셋, 스프링, RIGID 변형, 그림에 맞춘 메시, 정점 줄이기는 이 애드온에서 추가했습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">CAT Image Deform 1.0.0 · Godot 4.7+ · MIT License · <a href="https://github.com/zzamjak-cloud/Godot_Addon" target="_blank" rel="noopener">github.com/zzamjak-cloud/Godot_Addon</a><br><span data-en="Intro video music: ">소개 영상 음악: </span><a href="https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/funk-trunk/" target="_blank" rel="noopener">"Funk Trunk" by Ketsa</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span data-en="excerpted, re-edited, volume adjusted · Sound effects: Kenney (CC0)">발췌·재편집·음량 조정 · 효과음: Kenney (CC0)</span><br><span data-en="Demo character art was generated with AI.">데모 캐릭터 그림은 AI로 생성했습니다.</span></div>
+</footer>
+
+<script>
+(() => {
+  // 문구는 각 요소에 한국어 본문과 data-en(영어)으로 함께 둔다. 언어는 ?lang= 주소 → 지난 선택 → 한국어 순으로 정한다.
+  const root = document.documentElement;
+  const hero = document.querySelector('.hero-video video');
+  const toggle = document.getElementById('lang-toggle');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const texts = [...document.querySelectorAll('[data-en]')].map((el) => {
+    // h3은 뒤에 붙은 코드 이름을 남기고 앞 글자만 바꾼다.
+    const node = el.tagName === 'H3' && el.children.length ? el.firstChild : null;
+    return { el, node, ko: node ? node.data : el.innerHTML, en: node ? el.dataset.en + ' ' : el.dataset.en };
+  });
+  const labels = [...document.querySelectorAll('[data-en-label]')].map((el) => ({ el, ko: el.getAttribute('aria-label'), en: el.dataset.enLabel }));
+  const film = { ko: [hero.getAttribute('src'), hero.getAttribute('poster')], en: [hero.dataset.enSrc, hero.dataset.enPoster] };
+  const setLang = (lang) => {
+    root.lang = lang;
+    for (const t of texts) { if (t.node) t.node.data = t[lang]; else t.el.innerHTML = t[lang]; }
+    for (const l of labels) l.el.setAttribute('aria-label', l[lang]);
+    if (hero.getAttribute('src') !== film[lang][0]) {
+      hero.poster = film[lang][1]; hero.src = film[lang][0];
+      if (!reduce) hero.play().catch(() => {});
+    }
+    toggle.textContent = lang === 'ko' ? 'English' : '한국어';
+    toggle.lang = lang === 'ko' ? 'en' : 'ko';
+  };
+  let saved = null;
+  try { saved = localStorage.getItem('cat-lang'); } catch (e) { /* 저장소가 막힌 브라우저 */ }
+  if ((new URLSearchParams(location.search).get('lang') || saved) === 'en') setLang('en');
+  toggle.addEventListener('click', () => {
+    const lang = root.lang === 'ko' ? 'en' : 'ko';
+    setLang(lang);
+    try { localStorage.setItem('cat-lang', lang); } catch (e) { /* 저장소가 막힌 브라우저 */ }
+    const url = new URL(location.href);
+    if (lang === 'en') url.searchParams.set('lang', 'en'); else url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  });
+
+  // 화면에 보이는 영상만 재생해 휴대폰에서도 가볍게 유지한다.
+  const vids = document.querySelectorAll('main video');
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+      }
+    }, { threshold: 0.35 });
+    vids.forEach((v) => io.observe(v));
+  } else {
+    vids.forEach((v) => { v.controls = true; });
+  }
+  if (reduce) {
+    hero.removeAttribute('autoplay'); hero.pause(); hero.controls = true;
+  }
+  const btn = document.getElementById('copy-json');
+  const say = (ko, en) => (root.lang === 'en' ? en : ko);
+  btn.addEventListener('click', () => {
+    const text = document.getElementById('addons-json').textContent;
+    const done = () => { btn.textContent = say('복사됨', 'Copied'); setTimeout(() => { btn.textContent = say('addons.json 복사', 'Copy addons.json'); }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => selectFallback());
+    } else { selectFallback(); }
+    function selectFallback() {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('addons-json'));
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = say('선택됨 — Ctrl/⌘+C', 'Selected — Ctrl/⌘+C');
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

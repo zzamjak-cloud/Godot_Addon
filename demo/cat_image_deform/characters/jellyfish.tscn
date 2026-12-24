@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/cat_image_deform/cat_sprite_deform_mesh.gd" id="1"]
+[ext_resource type="Texture2D" path="res://demo/cat_image_deform/textures/jellyfish.png" id="2"]
+[ext_resource type="Script" path="res://addons/cat_image_deform/cat_deform_pin.gd" id="3"]
+
+[sub_resource type="Animation" id="reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Dome:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(2, -155)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("ArmL:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-105, 85)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ArmC:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-10, 115)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("ArmR:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(110, 85)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Tip:position")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(10, 225)]
+}
+
+[sub_resource type="Animation" id="idle"]
+resource_name = "idle"
+length = 2.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Dome:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(2, -155), Vector2(2, -143.69), Vector2(2, -139), Vector2(2, -143.69), Vector2(2, -155), Vector2(2, -166.31), Vector2(2, -171), Vector2(2, -166.31), Vector2(2, -155)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("ArmL:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-123.51, 79.95), Vector2(-109.69, 83.72), Vector2(-93.11, 88.24), Vector2(-83.5, 90.86), Vector2(-86.49, 90.05), Vector2(-100.31, 86.28), Vector2(-116.89, 81.76), Vector2(-126.5, 79.14), Vector2(-123.51, 79.95)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("ArmC:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(11.68, 109.09), Vector2(2.69, 111.54), Vector2(-13.74, 116.02), Vector2(-27.97, 119.9), Vector2(-31.68, 120.91), Vector2(-22.69, 118.46), Vector2(-6.26, 113.98), Vector2(7.97, 110.1), Vector2(11.68, 109.09)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("ArmR:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(88.58, 79.16), Vector2(91.32, 79.9), Vector2(105, 83.64), Vector2(121.62, 88.17), Vector2(131.42, 90.84), Vector2(128.68, 90.1), Vector2(115, 86.36), Vector2(98.38, 81.83), Vector2(88.58, 79.16)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Tip:position")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-11.61, 219.6), Vector2(-21.97, 217.01), Vector2(-13.6, 219.1), Vector2(8.6, 224.65), Vector2(31.61, 230.4), Vector2(41.97, 232.99), Vector2(33.6, 230.9), Vector2(11.4, 225.35), Vector2(-11.61, 219.6)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"RESET": SubResource("reset"),
+&"idle": SubResource("idle")
+}
+
+[node name="Jellyfish" type="Sprite2D"]
+texture_filter = 4
+texture = ExtResource("2")
+script = ExtResource("1")
+subdivision_x = 8
+subdivision_y = 12
+
+[node name="Dome" type="Node2D" parent="."]
+position = Vector2(2, -155)
+script = ExtResource("3")
+rest_position = Vector2(2, -155)
+radius = 170.0
+
+[node name="ArmL" type="Node2D" parent="."]
+position = Vector2(-105, 85)
+script = ExtResource("3")
+rest_position = Vector2(-105, 85)
+radius = 130.0
+
+[node name="ArmC" type="Node2D" parent="."]
+position = Vector2(-10, 115)
+script = ExtResource("3")
+rest_position = Vector2(-10, 115)
+radius = 120.0
+
+[node name="ArmR" type="Node2D" parent="."]
+position = Vector2(110, 85)
+script = ExtResource("3")
+rest_position = Vector2(110, 85)
+radius = 130.0
+
+[node name="Tip" type="Node2D" parent="."]
+position = Vector2(10, 225)
+script = ExtResource("3")
+rest_position = Vector2(10, 225)
+radius = 110.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("lib")
+autoplay = &"idle"

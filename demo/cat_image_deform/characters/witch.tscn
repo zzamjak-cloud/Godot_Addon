@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/cat_image_deform/cat_sprite_deform_mesh.gd" id="1"]
+[ext_resource type="Texture2D" path="res://demo/cat_image_deform/textures/witch.png" id="2"]
+[ext_resource type="Script" path="res://addons/cat_image_deform/cat_deform_pin.gd" id="3"]
+
+[sub_resource type="Animation" id="reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Head:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-21, -66)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("HatTip:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(112, -146)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("HairL:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-181, 44)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("HairR:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(129, 44)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("CapeL:position")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-196, 174)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("CapeR:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(139, 174)]
+}
+
+[sub_resource type="Animation" id="idle"]
+resource_name = "idle"
+length = 2.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Head:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-21, -66), Vector2(-18.17, -61.05), Vector2(-17, -59), Vector2(-18.17, -61.05), Vector2(-21, -66), Vector2(-23.83, -70.95), Vector2(-25, -73), Vector2(-23.83, -70.95), Vector2(-21, -66)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("HatTip:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(104.95, -158.53), Vector2(110.97, -147.83), Vector2(117.59, -136.05), Vector2(120.94, -130.1), Vector2(119.05, -133.47), Vector2(113.03, -144.17), Vector2(106.41, -155.95), Vector2(103.06, -161.9), Vector2(104.95, -158.53)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("HairL:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-171.97, 40.61), Vector2(-183.95, 45.11), Vector2(-194.21, 48.95), Vector2(-196.73, 49.9), Vector2(-190.03, 47.39), Vector2(-178.05, 42.89), Vector2(-167.79, 39.05), Vector2(-165.27, 38.1), Vector2(-171.97, 40.61)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("HairR:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(119.97, 40.61), Vector2(131.95, 45.11), Vector2(142.21, 48.95), Vector2(144.73, 49.9), Vector2(138.03, 47.39), Vector2(126.05, 42.89), Vector2(115.79, 39.05), Vector2(113.27, 38.1), Vector2(119.97, 40.61)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("CapeL:position")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-177.36, 181.46), Vector2(-187.94, 177.22), Vector2(-203.25, 171.1), Vector2(-214.31, 166.68), Vector2(-214.64, 166.54), Vector2(-204.06, 170.78), Vector2(-188.75, 176.9), Vector2(-177.69, 181.32), Vector2(-177.36, 181.46)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("CapeR:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(120.36, 181.46), Vector2(130.94, 177.22), Vector2(146.25, 171.1), Vector2(157.31, 166.68), Vector2(157.64, 166.54), Vector2(147.06, 170.78), Vector2(131.75, 176.9), Vector2(120.69, 181.32), Vector2(120.36, 181.46)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"RESET": SubResource("reset"),
+&"idle": SubResource("idle")
+}
+
+[node name="Witch" type="Sprite2D"]
+texture_filter = 4
+texture = ExtResource("2")
+script = ExtResource("1")
+subdivision_x = 10
+subdivision_y = 10
+
+[node name="Feet" type="Node2D" parent="."]
+position = Vector2(-31, 224)
+script = ExtResource("3")
+rest_position = Vector2(-31, 224)
+radius = 110.0
+
+[node name="Head" type="Node2D" parent="."]
+position = Vector2(-21, -66)
+script = ExtResource("3")
+rest_position = Vector2(-21, -66)
+radius = 150.0
+
+[node name="HatTip" type="Node2D" parent="."]
+position = Vector2(112, -146)
+script = ExtResource("3")
+rest_position = Vector2(112, -146)
+radius = 110.0
+
+[node name="HairL" type="Node2D" parent="."]
+position = Vector2(-181, 44)
+script = ExtResource("3")
+rest_position = Vector2(-181, 44)
+radius = 120.0
+
+[node name="HairR" type="Node2D" parent="."]
+position = Vector2(129, 44)
+script = ExtResource("3")
+rest_position = Vector2(129, 44)
+radius = 120.0
+
+[node name="CapeL" type="Node2D" parent="."]
+position = Vector2(-196, 174)
+script = ExtResource("3")
+rest_position = Vector2(-196, 174)
+radius = 120.0
+
+[node name="CapeR" type="Node2D" parent="."]
+position = Vector2(139, 174)
+script = ExtResource("3")
+rest_position = Vector2(139, 174)
+radius = 120.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("lib")
+autoplay = &"idle"

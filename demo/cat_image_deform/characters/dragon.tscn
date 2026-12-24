@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/cat_image_deform/cat_sprite_deform_mesh.gd" id="1"]
+[ext_resource type="Texture2D" path="res://demo/cat_image_deform/textures/dragon.png" id="2"]
+[ext_resource type="Script" path="res://addons/cat_image_deform/cat_deform_pin.gd" id="3"]
+
+[sub_resource type="Animation" id="reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Head:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(8, -90)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("WingL:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-247, -125)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("WingR:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(256, -125)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("TailTip:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-167, 90)]
+}
+
+[sub_resource type="Animation" id="idle"]
+resource_name = "idle"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Head:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(8, -93.84), Vector2(8, -87.75), Vector2(8, -82.98), Vector2(8, -82.32), Vector2(8, -86.16), Vector2(8, -92.25), Vector2(8, -97.02), Vector2(8, -97.68), Vector2(8, -93.84)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("WingL:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-247, -125), Vector2(-238.51, -81.16), Vector2(-235, -63), Vector2(-238.51, -81.16), Vector2(-247, -125), Vector2(-255.49, -168.84), Vector2(-259, -187), Vector2(-255.49, -168.84), Vector2(-247, -125)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("WingR:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(256, -125), Vector2(247.51, -81.16), Vector2(244, -63), Vector2(247.51, -81.16), Vector2(256, -125), Vector2(264.49, -168.84), Vector2(268, -187), Vector2(264.49, -168.84), Vector2(256, -125)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("TailTip:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-156.9, 74.85), Vector2(-164.44, 86.17), Vector2(-173.48, 99.73), Vector2(-178.72, 107.59), Vector2(-177.1, 105.15), Vector2(-169.56, 93.83), Vector2(-160.52, 80.27), Vector2(-155.28, 72.41), Vector2(-156.9, 74.85)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"RESET": SubResource("reset"),
+&"idle": SubResource("idle")
+}
+
+[node name="Dragon" type="Sprite2D"]
+texture_filter = 4
+texture = ExtResource("2")
+script = ExtResource("1")
+subdivision_x = 12
+subdivision_y = 8
+
+[node name="Feet" type="Node2D" parent="."]
+position = Vector2(3, 185)
+script = ExtResource("3")
+rest_position = Vector2(3, 185)
+radius = 140.0
+
+[node name="Head" type="Node2D" parent="."]
+position = Vector2(8, -90)
+script = ExtResource("3")
+rest_position = Vector2(8, -90)
+radius = 130.0
+
+[node name="WingL" type="Node2D" parent="."]
+position = Vector2(-247, -125)
+script = ExtResource("3")
+rest_position = Vector2(-247, -125)
+radius = 200.0
+
+[node name="WingR" type="Node2D" parent="."]
+position = Vector2(256, -125)
+script = ExtResource("3")
+rest_position = Vector2(256, -125)
+radius = 200.0
+
+[node name="TailTip" type="Node2D" parent="."]
+position = Vector2(-167, 90)
+script = ExtResource("3")
+rest_position = Vector2(-167, 90)
+radius = 110.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("lib")
+autoplay = &"idle"

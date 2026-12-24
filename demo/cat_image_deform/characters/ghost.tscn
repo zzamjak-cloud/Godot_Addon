@@ -1,0 +1,211 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/cat_image_deform/cat_sprite_deform_mesh.gd" id="1"]
+[ext_resource type="Texture2D" path="res://demo/cat_image_deform/textures/ghost.png" id="2"]
+[ext_resource type="Script" path="res://addons/cat_image_deform/cat_deform_pin.gd" id="3"]
+
+[sub_resource type="Animation" id="reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Head:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-21, -126)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("HandL:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-191, -66)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("HandR:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(144, -71)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("HemL:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-146, 94)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("HemC:position")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-26, 144)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("HemR:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(144, 54)]
+}
+
+[sub_resource type="Animation" id="idle"]
+resource_name = "idle"
+length = 2.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Head:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-21, -126), Vector2(-21, -117.51), Vector2(-21, -114), Vector2(-21, -117.51), Vector2(-21, -126), Vector2(-21, -134.49), Vector2(-21, -138), Vector2(-21, -134.49), Vector2(-21, -126)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("HandL:position")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-186.7, -77.48), Vector2(-190.91, -66.23), Vector2(-195.18, -54.85), Vector2(-197, -50), Vector2(-195.3, -54.52), Vector2(-191.09, -65.77), Vector2(-186.82, -77.15), Vector2(-185, -82), Vector2(-186.7, -77.48)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("HandR:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(139.7, -82.48), Vector2(143.91, -71.23), Vector2(148.18, -59.85), Vector2(150, -55), Vector2(148.3, -59.52), Vector2(144.09, -70.77), Vector2(139.82, -82.15), Vector2(138, -87), Vector2(139.7, -82.48)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("HemL:position")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-162.78, 86.54), Vector2(-153.25, 90.78), Vector2(-139.48, 96.9), Vector2(-129.53, 101.32), Vector2(-129.22, 101.46), Vector2(-138.75, 97.22), Vector2(-152.52, 91.1), Vector2(-162.47, 86.68), Vector2(-162.78, 86.54)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("HemC:position")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-43.53, 134.26), Vector2(-41.29, 135.51), Vector2(-30.09, 141.73), Vector2(-16.5, 149.28), Vector2(-8.47, 153.74), Vector2(-10.71, 152.49), Vector2(-21.91, 146.27), Vector2(-35.5, 138.72), Vector2(-43.53, 134.26)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("HemR:position")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(131.84, 48.6), Vector2(126.02, 46.01), Vector2(130.73, 48.1), Vector2(143.21, 53.65), Vector2(156.16, 59.4), Vector2(161.98, 61.99), Vector2(157.27, 59.9), Vector2(144.79, 54.35), Vector2(131.84, 48.6)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"RESET": SubResource("reset"),
+&"idle": SubResource("idle")
+}
+
+[node name="Ghost" type="Sprite2D"]
+texture_filter = 4
+texture = ExtResource("2")
+script = ExtResource("1")
+subdivision_x = 10
+subdivision_y = 10
+
+[node name="Head" type="Node2D" parent="."]
+position = Vector2(-21, -126)
+script = ExtResource("3")
+rest_position = Vector2(-21, -126)
+radius = 180.0
+
+[node name="HandL" type="Node2D" parent="."]
+position = Vector2(-191, -66)
+script = ExtResource("3")
+rest_position = Vector2(-191, -66)
+radius = 90.0
+
+[node name="HandR" type="Node2D" parent="."]
+position = Vector2(144, -71)
+script = ExtResource("3")
+rest_position = Vector2(144, -71)
+radius = 90.0
+
+[node name="HemL" type="Node2D" parent="."]
+position = Vector2(-146, 94)
+script = ExtResource("3")
+rest_position = Vector2(-146, 94)
+radius = 120.0
+
+[node name="HemC" type="Node2D" parent="."]
+position = Vector2(-26, 144)
+script = ExtResource("3")
+rest_position = Vector2(-26, 144)
+radius = 120.0
+
+[node name="HemR" type="Node2D" parent="."]
+position = Vector2(144, 54)
+script = ExtResource("3")
+rest_position = Vector2(144, 54)
+radius = 120.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("lib")
+autoplay = &"idle"
